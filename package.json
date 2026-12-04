@@ -1,0 +1,36 @@
+{
+  "name": "community-complaints",
+  "version": "1.0.0",
+  "description": "SIWES Project #51: Community Complaint Reporting System built with Node.js, Express, PostgreSQL, Bootstrap 5, and vanilla JavaScript.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "db:admin": "node db/createAdmin.js"
+  },
+  "keywords": [
+    "siwes",
+    "community-complaints",
+    "express",
+    "postgresql",
+    "bootstrap5"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

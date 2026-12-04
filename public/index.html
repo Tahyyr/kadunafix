@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community Complaint Reporting System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body data-page="home">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-ccrs shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/index.html">
+        <i class="bi bi-megaphone-fill me-2"></i>CommunityFix
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link active" href="/index.html">Home</a>
+          </li>
+        </ul>
+        <ul class="navbar-nav align-items-lg-center gap-2" id="navAuthArea"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <section class="hero-section p-4 p-md-5 mb-5 shadow-sm">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge text-bg-light text-dark mb-3">SIWES Project #51 • Civic Issue Portal</span>
+          <h1 class="display-5 fw-bold mb-3">Report Local Community Issues Clearly and Track Every Fix</h1>
+          <p class="lead mb-4 text-white-50">
+            Submit road damage, water leaks, broken streetlights, or other civic complaints directly to local authorities—attach optional photo evidence and follow every status update in real time.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a id="heroPrimaryCta" href="/register.html" class="btn btn-light btn-lg fw-semibold">
+              Report a Complaint
+            </a>
+            <a href="/login.html" class="btn btn-outline-light btn-lg">
+              Sign In
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-25">
+            <h2 class="h5 fw-bold mb-3">Supported Categories</h2>
+            <ul class="list-unstyled mb-0 d-grid gap-2 small">
+              <li><i class="bi bi-signpost-split me-2"></i>Road &amp; Drainage</li>
+              <li><i class="bi bi-droplet me-2"></i>Water Supply &amp; Pipes</li>
+              <li><i class="bi bi-lightbulb me-2"></i>Streetlights &amp; Electrical</li>
+              <li><i class="bi bi-grid me-2"></i>Other Municipal Issues</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4">
+      <h2 class="h4 fw-bold mb-3">How It Works</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card surface-card h-100 p-3">
+            <div class="card-body">
+              <div class="text-primary fs-3 mb-2"><i class="bi bi-person-check"></i></div>
+              <h3 class="h5 fw-bold">1. Register &amp; Submit</h3>
+              <p class="text-muted mb-0">
+                Create a resident account, describe the location and problem, and optionally attach a JPG or PNG photo up to 1 MB.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card surface-card h-100 p-3">
+            <div class="card-body">
+              <div class="text-success fs-3 mb-2"><i class="bi bi-qr-code"></i></div>
+              <h3 class="h5 fw-bold">2. Unique Tracking Code</h3>
+              <p class="text-muted mb-0">
+                Every submission receives a unique tracking code (such as <code>CMP-2026-00001</code>). You can edit or delete complaints while they remain Pending.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card surface-card h-100 p-3">
+            <div class="card-body">
+              <div class="text-info fs-3 mb-2"><i class="bi bi-clock-history"></i></div>
+              <h3 class="h5 fw-bold">3. Transparent Timeline</h3>
+              <p class="text-muted mb-0">
+                Local authorities review reports, update statuses (Pending → In Progress → Resolved / Rejected), and record official remarks in your history timeline.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-top py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      Community Complaint Reporting System &bull; SIWES Project #51
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resident Dashboard • Community Complaint Reporting System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body data-page="resident">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-ccrs shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/index.html">
+        <i class="bi bi-megaphone-fill me-2"></i>CommunityFix
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+        </ul>
+        <ul class="navbar-nav align-items-lg-center gap-2" id="navAuthArea"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">My Complaints</h1>
+        <p class="text-muted mb-0" id="residentWelcome">Loading your account...</p>
+      </div>
+      <button type="button" id="newComplaintBtn" class="btn btn-primary fw-semibold">
+        <i class="bi bi-plus-circle me-1"></i>Report New Complaint
+      </button>
+    </div>
+
+    <div id="pageAlert"></div>
+
+    <!-- Resident Status Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md">
+        <div class="card stat-card p-3">
+          <div class="text-muted small">Total Reported</div>
+          <div class="stat-value text-dark" id="statTotal">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="card stat-card p-3">
+          <div class="text-muted small">Pending</div>
+          <div class="stat-value text-warning" id="statPending">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="card stat-card p-3">
+          <div class="text-muted small">In Progress</div>
+          <div class="stat-value text-info" id="statInProgress">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md">
+        <div class="card stat-card p-3">
+          <div class="text-muted small">Resolved</div>
+          <div class="stat-value text-success" id="statResolved">0</div>
+        </div>
+      </div>
+      <div class="col-12 col-md">
+        <div class="card stat-card p-3">
+          <div class="text-muted small">Rejected</div>
+          <div class="stat-value text-danger" id="statRejected">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="card surface-card mb-4">
+      <div class="card-body">
+        <form id="filterForm" class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <label for="searchInput" class="form-label small fw-semibold">Search</label>
+            <input type="search" class="form-control" id="searchInput" placeholder="Tracking code, title, or location...">
+          </div>
+          <div class="col-sm-6 col-md-3">
+            <label for="categoryFilter" class="form-label small fw-semibold">Category</label>
+            <select id="categoryFilter" class="form-select">
+              <option value="">All Categories</option>
+              <option value="Road">Road</option>
+              <option value="Water">Water</option>
+              <option value="Streetlight">Streetlight</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-md-2">
+            <label for="statusFilter" class="form-label small fw-semibold">Status</label>
+            <select id="statusFilter" class="form-select">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+            <button type="button" id="clearFiltersBtn" class="btn btn-outline-secondary">Reset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="card surface-card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Tracking Code</th>
+                <th>Complaint &amp; Location</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Photo</th>
+                <th>Updated</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="complaintsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="text-center py-5 d-none">
+          <i class="bi bi-inbox fs-1 text-muted"></i>
+          <p class="text-muted mt-2 mb-0">No complaints match your search. Click "Report New Complaint" to submit one.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create / Edit Complaint Modal -->
+  <div class="modal fade" id="complaintModal" tabindex="-1" aria-labelledby="complaintModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="complaintForm" novalidate>
+          <div class="modal-header">
+            <h2 class="modal-title h5 fw-bold" id="complaintModalTitle">Report New Complaint</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="modalAlert"></div>
+            <input type="hidden" id="editingComplaintId">
+
+            <div class="mb-3">
+              <label for="complaintTitle" class="form-label">Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="complaintTitle" minlength="5" maxlength="150" placeholder="e.g., Broken streetlight near Civic Centre" required>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-5">
+                <label for="complaintCategory" class="form-label">Category <span class="text-danger">*</span></label>
+                <select class="form-select" id="complaintCategory" required>
+                  <option value="">Choose category...</option>
+                  <option value="Road">Road</option>
+                  <option value="Water">Water</option>
+                  <option value="Streetlight">Streetlight</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-7">
+                <label for="complaintLocation" class="form-label">Location / Landmark <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="complaintLocation" minlength="3" maxlength="200" placeholder="e.g., No. 12 Unity Crescent, Ward 2" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="complaintDescription" class="form-label">Description <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="complaintDescription" rows="4" minlength="10" maxlength="2000" placeholder="Describe the problem clearly so authorities can act quickly..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="complaintPhoto" class="form-label">Optional Photo Evidence (JPG or PNG, max 1 MB)</label>
+              <input class="form-control" type="file" id="complaintPhoto" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+            </div>
+
+            <div id="removePhotoWrapper" class="form-check mb-3 d-none">
+              <input class="form-check-input" type="checkbox" id="removePhotoCheckbox">
+              <label class="form-check-label small" for="removePhotoCheckbox">
+                Remove existing photo from this complaint
+              </label>
+            </div>
+
+            <div id="photoPreviewContainer" class="photo-preview-box d-none"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="saveComplaintBtn" class="btn btn-primary fw-semibold">Submit Complaint</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Details & Status Timeline Modal -->
+  <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <span class="tracking-code me-2" id="detailTrackingCode"></span>
+            <h2 class="modal-title h5 fw-bold d-inline" id="detailTitle">Complaint Details</h2>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <span id="detailCategory"></span>
+            <span id="detailStatus"></span>
+          </div>
+
+          <div class="row g-2 small text-muted mb-3">
+            <div class="col-md-6"><strong>Location:</strong> <span id="detailLocation"></span></div>
+            <div class="col-md-3"><strong>Submitted:</strong> <span id="detailCreated"></span></div>
+            <div class="col-md-3"><strong>Updated:</strong> <span id="detailUpdated"></span></div>
+          </div>
+
+          <div class="mb-3">
+            <h3 class="h6 fw-bold">Description</h3>
+            <p class="mb-0" id="detailDescription"></p>
+          </div>
+
+          <div class="alert alert-light border mb-3">
+            <div class="small fw-bold text-uppercase text-muted mb-1">Latest Official Remark</div>
+            <div id="detailRemarks" class="small"></div>
+          </div>
+
+          <div class="mb-4">
+            <h3 class="h6 fw-bold">Attached Photo</h3>
+            <div id="detailPhotoBox" class="photo-preview-box"></div>
+          </div>
+
+          <div>
+            <h3 class="h6 fw-bold mb-3">Status History Timeline</h3>
+            <div id="detailTimeline"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold text-danger" id="deleteModalLabel">Confirm Delete</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">Are you sure you want to permanently delete this Pending complaint?</p>
+          <p class="fw-semibold mb-0" id="deleteTargetLabel"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Yes, Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-top py-3 mt-auto">
+    <div class="container text-center text-muted small">
+      Community Complaint Reporting System &bull; SIWES Project #51
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/resident.js"></script>
+</body>
+</html>

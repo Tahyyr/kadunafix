@@ -1,0 +1,88 @@
+-- ============================================================================
+-- Community Complaint Reporting System (SIWES Project #51)
+-- Database Schema (Compatible with PostgreSQL 13+ and Aiven PostgreSQL)
+-- Safe & idempotent: never drops or overwrites existing tables or data.
+-- ============================================================================
+
+-- 1. Sequence for guaranteed-unique, race-condition-free tracking codes
+--    Example output: CMP-2026-00001, CMP-2026-00002, ...
+CREATE SEQUENCE IF NOT EXISTS complaint_tracking_seq
+  START WITH 1
+  INCREMENT BY 1;
+
+-- 2. Users table (residents and administrators)
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL PRIMARY KEY,
+  full_name     VARCHAR(120) NOT NULL,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  phone         VARCHAR(30),
+  address       VARCHAR(255),
+  password_hash VARCHAR(255) NOT NULL,
+  role          VARCHAR(20)  NOT NULL DEFAULT 'resident'
+                CHECK (role IN ('resident', 'admin')),
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- 3. Complaints table (includes optional JPG/PNG photo stored in PostgreSQL)
+CREATE TABLE IF NOT EXISTS complaints (
+  id            SERIAL PRIMARY KEY,
+  tracking_code VARCHAR(24)  NOT NULL UNIQUE
+                DEFAULT (
+                  'CMP-' ||
+                  TO_CHAR(NOW() AT TIME ZONE 'UTC', 'YYYY') ||
+                  '-' ||
+                  LPAD(nextval('complaint_tracking_seq')::text, 5, '0')
+                ),
+  user_id       INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title         VARCHAR(150) NOT NULL,
+  category      VARCHAR(30)  NOT NULL
+                CHECK (category IN ('Road', 'Water', 'Streetlight', 'Other')),
+  location      VARCHAR(200) NOT NULL,
+  description   TEXT         NOT NULL,
+  status        VARCHAR(20)  NOT NULL DEFAULT 'Pending'
+                CHECK (status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+  admin_remarks TEXT,
+  photo_data    BYTEA,
+  photo_mime    VARCHAR(50)
+                CHECK (photo_mime IS NULL OR photo_mime IN ('image/jpeg', 'image/png')),
+  photo_size    INTEGER
+                CHECK (photo_size IS NULL OR (photo_size > 0 AND photo_size <= 1048576)),
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- 4. Complaint status history table (full audit trail of every status change)
+CREATE TABLE IF NOT EXISTS complaint_status_history (
+  id            SERIAL PRIMARY KEY,
+  complaint_id  INTEGER     NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
+  old_status    VARCHAR(20)
+                CHECK (old_status IS NULL OR old_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+  new_status    VARCHAR(20) NOT NULL
+                CHECK (new_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+  remark        TEXT,
+  changed_by    INTEGER     REFERENCES users(id) ON DELETE SET NULL,
+  changed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. PostgreSQL session store table (used by connect-pg-simple)
+CREATE TABLE IF NOT EXISTS user_sessions (
+  sid    VARCHAR      NOT NULL PRIMARY KEY,
+  sess   JSON         NOT NULL,
+  expire TIMESTAMP(6) NOT NULL
+);
+
+-- 6. Performance indexes
+CREATE INDEX IF NOT EXISTS idx_complaints_user_id
+  ON complaints(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_complaints_status_category
+  ON complaints(status, category);
+
+CREATE INDEX IF NOT EXISTS idx_complaints_created_at
+  ON complaints(created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_history_complaint_changed
+  ON complaint_status_history(complaint_id, changed_at ASC);
+
+CREATE INDEX IF NOT EXISTS idx_user_sessions_expire
+  ON user_sessions(expire);

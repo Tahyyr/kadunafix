@@ -9,6 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "db:init": "node db/initDb.js",
+    "db:seed": "node db/seedDb.js",
     "db:admin": "node db/createAdmin.js"
   },
   "keywords": [

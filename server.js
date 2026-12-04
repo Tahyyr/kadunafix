@@ -14,8 +14,10 @@ const helmet = require('helmet');
 require('dotenv').config();
 
 const { pool, testConnection } = require('./config/db');
-const { ensureCsrfToken } = require('./middleware/csrf');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
+const complaintRoutes = require('./routes/complaintRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const sessionSecret = process.env.SESSION_SECRET || '';
@@ -95,13 +97,10 @@ app.get('/api/health', async (_req, res, next) => {
   }
 });
 
-// 6. CSRF token endpoint (creates/returns the session's synchronizer token)
-app.get('/api/auth/csrf', (req, res) => {
-  const csrfToken = ensureCsrfToken(req);
-  return res.json({ csrfToken });
-});
-
-// Stage 4 will mount /api/auth, /api/complaints, and /api/admin routes here.
+// 6. API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/complaints', complaintRoutes);
+app.use('/api/admin', adminRoutes);
 
 // 7. 404 & centralized error handlers
 app.use(notFoundHandler);

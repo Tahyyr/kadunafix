@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS complaints (
   location      VARCHAR(200) NOT NULL,
   description   TEXT         NOT NULL,
   status        VARCHAR(20)  NOT NULL DEFAULT 'Pending'
-                CHECK (status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+                CONSTRAINT chk_complaints_status
+                CHECK (status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn')),
   admin_remarks TEXT,
   photo_data    BYTEA,
   photo_mime    VARCHAR(50)
@@ -56,9 +57,11 @@ CREATE TABLE IF NOT EXISTS complaint_status_history (
   id            SERIAL PRIMARY KEY,
   complaint_id  INTEGER     NOT NULL REFERENCES complaints(id) ON DELETE CASCADE,
   old_status    VARCHAR(20)
-                CHECK (old_status IS NULL OR old_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+                CONSTRAINT chk_history_old_status
+                CHECK (old_status IS NULL OR old_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn')),
   new_status    VARCHAR(20) NOT NULL
-                CHECK (new_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected')),
+                CONSTRAINT chk_history_new_status
+                CHECK (new_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn')),
   remark        TEXT,
   changed_by    INTEGER     REFERENCES users(id) ON DELETE SET NULL,
   changed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -86,3 +89,68 @@ CREATE INDEX IF NOT EXISTS idx_history_complaint_changed
 
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expire
   ON user_sessions(expire);
+
+-- 7. Safe non-destructive migration for existing databases adding 'Withdrawn' status
+DO $$
+DECLARE
+  c_name TEXT;
+BEGIN
+  -- Upgrade complaints.status CHECK constraint if it does not yet include 'Withdrawn'
+  FOR c_name IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid = 'complaints'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%status%'
+      AND pg_get_constraintdef(oid) NOT ILIKE '%Withdrawn%'
+  LOOP
+    EXECUTE format('ALTER TABLE complaints DROP CONSTRAINT %I', c_name);
+  END LOOP;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'complaints'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%Withdrawn%'
+  ) THEN
+    ALTER TABLE complaints
+      ADD CONSTRAINT chk_complaints_status
+      CHECK (status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'));
+  END IF;
+
+  -- Upgrade complaint_status_history CHECK constraints if needed
+  FOR c_name IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid = 'complaint_status_history'::regclass
+      AND contype = 'c'
+      AND (pg_get_constraintdef(oid) ILIKE '%old_status%' OR pg_get_constraintdef(oid) ILIKE '%new_status%')
+      AND pg_get_constraintdef(oid) NOT ILIKE '%Withdrawn%'
+  LOOP
+    EXECUTE format('ALTER TABLE complaint_status_history DROP CONSTRAINT %I', c_name);
+  END LOOP;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'complaint_status_history'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%old_status%'
+      AND pg_get_constraintdef(oid) ILIKE '%Withdrawn%'
+  ) THEN
+    ALTER TABLE complaint_status_history
+      ADD CONSTRAINT chk_history_old_status
+      CHECK (old_status IS NULL OR old_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'));
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'complaint_status_history'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%new_status%'
+      AND pg_get_constraintdef(oid) ILIKE '%Withdrawn%'
+  ) THEN
+    ALTER TABLE complaint_status_history
+      ADD CONSTRAINT chk_history_new_status
+      CHECK (new_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'));
+  END IF;
+END $$;

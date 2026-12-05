@@ -66,7 +66,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const deleteTargetLabel = document.getElementById('deleteTargetLabel');
   const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
+  // Withdraw confirmation modal elements
+  const withdrawModal = new bootstrap.Modal(document.getElementById('withdrawModal'));
+  const withdrawTargetLabel = document.getElementById('withdrawTargetLabel');
+  const withdrawReasonInput = document.getElementById('withdrawReasonInput');
+  const confirmWithdrawBtn = document.getElementById('confirmWithdrawBtn');
+
   let pendingDeleteId = null;
+  let pendingWithdrawId = null;
   let currentObjectUrl = null;
 
   function revokeObjectUrl() {
@@ -108,6 +115,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('statInProgress').textContent = counts.in_progress ?? 0;
     document.getElementById('statResolved').textContent = counts.resolved ?? 0;
     document.getElementById('statRejected').textContent = counts.rejected ?? 0;
+    document.getElementById('statWithdrawn').textContent = counts.withdrawn ?? 0;
   }
 
   function renderComplaintsTable(complaints = []) {
@@ -139,6 +147,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         editBtn.addEventListener('click', () => openEditModal(c));
 
+        const withdrawBtn = window.UI.el('button', {
+          type: 'button',
+          className: 'btn btn-outline-warning text-dark btn-sm',
+          text: 'Withdraw',
+        });
+        withdrawBtn.addEventListener('click', () => openWithdrawModal(c));
+
         const delBtn = window.UI.el('button', {
           type: 'button',
           className: 'btn btn-outline-danger btn-sm',
@@ -146,12 +161,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         delBtn.addEventListener('click', () => openDeleteModal(c));
 
-        actionGroup.push(editBtn, delBtn);
+        actionGroup.push(editBtn, withdrawBtn, delBtn);
       } else {
         actionGroup.push(
           window.UI.el('span', {
             className: 'badge text-bg-light border text-muted',
-            title: 'Complaints can only be edited or deleted while Pending',
+            title: 'Complaints can only be edited, withdrawn, or deleted while Pending',
             text: 'Locked',
           })
         );
@@ -292,6 +307,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     deleteModal.show();
   }
 
+  function openWithdrawModal(complaint) {
+    pendingWithdrawId = complaint.id;
+    withdrawTargetLabel.textContent = `${complaint.tracking_code} — ${complaint.title}`;
+    withdrawReasonInput.value = '';
+    withdrawModal.show();
+  }
+
   // Photo input validation + instant preview
   photoInput.addEventListener('change', () => {
     window.UI.clearAlert(modalAlert);
@@ -414,6 +436,30 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.UI.showAlert(pageAlert, err.message || 'Could not delete complaint.');
     } finally {
       window.UI.setButtonLoading(confirmDeleteBtn, false);
+    }
+  });
+
+  confirmWithdrawBtn.addEventListener('click', async () => {
+    if (!pendingWithdrawId) return;
+    try {
+      window.UI.setButtonLoading(confirmWithdrawBtn, true, 'Withdrawing...');
+      await window.ApiClient.request(`/api/complaints/${pendingWithdrawId}/withdraw`, {
+        method: 'PATCH',
+        body: { remark: withdrawReasonInput.value.trim() },
+      });
+      withdrawModal.hide();
+      pendingWithdrawId = null;
+      window.UI.showAlert(
+        pageAlert,
+        'Complaint marked as Withdrawn and preserved in your history.',
+        'success'
+      );
+      await loadComplaints();
+    } catch (err) {
+      withdrawModal.hide();
+      window.UI.showAlert(pageAlert, err.message || 'Could not withdraw complaint.');
+    } finally {
+      window.UI.setButtonLoading(confirmWithdrawBtn, false);
     }
   });
 

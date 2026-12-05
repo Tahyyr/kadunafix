@@ -14,6 +14,7 @@ const {
   cleanString,
   parsePositiveInt,
   validateComplaintPayload,
+  validateWithdrawPayload,
 } = require('../utils/validators');
 
 function escapeLike(value) {
@@ -49,7 +50,8 @@ async function getResidentStatusCounts(userId) {
        COUNT(*) FILTER (WHERE status = 'Pending')::int AS pending,
        COUNT(*) FILTER (WHERE status = 'In Progress')::int AS in_progress,
        COUNT(*) FILTER (WHERE status = 'Resolved')::int AS resolved,
-       COUNT(*) FILTER (WHERE status = 'Rejected')::int AS rejected
+       COUNT(*) FILTER (WHERE status = 'Rejected')::int AS rejected,
+       COUNT(*) FILTER (WHERE status = 'Withdrawn')::int AS withdrawn
      FROM complaints
      WHERE user_id = $1`,
     [userId]
@@ -403,11 +405,92 @@ async function getComplaintPhoto(req, res, next) {
   }
 }
 
+/**
+ * PATCH /api/complaints/:id/withdraw
+ * Allows resident to withdraw their own complaint ONLY while status === 'Pending'.
+ * Marks status = 'Withdrawn' and preserves the full history trail.
+ */
+async function withdrawMyComplaint(req, res, next) {
+  const complaintId = parsePositiveInt(req.params.id);
+  if (!complaintId) {
+    return res.status(400).json({ error: 'Invalid complaint ID.' });
+  }
+
+  const { valid, errors, data } = validateWithdrawPayload(req.body);
+  if (!valid) {
+    return res.status(400).json({ error: errors[0], errors });
+  }
+
+  const userId = req.session.user.id;
+  const client = await getClient();
+
+  try {
+    await client.query('BEGIN');
+
+    const currentResult = await client.query(
+      'SELECT id, status FROM complaints WHERE id = $1 AND user_id = $2 FOR UPDATE',
+      [complaintId, userId]
+    );
+
+    if (currentResult.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Complaint not found.' });
+    }
+
+    if (currentResult.rows[0].status !== 'Pending') {
+      await client.query('ROLLBACK');
+      return res.status(403).json({
+        error: 'Only Pending complaints can be withdrawn by residents.',
+      });
+    }
+
+    const updatedResult = await client.query(
+      `UPDATE complaints
+       SET status = 'Withdrawn', updated_at = NOW()
+       WHERE id = $1 AND user_id = $2 AND status = 'Pending'
+       RETURNING id, tracking_code, user_id, title, category, location, description,
+                 status, admin_remarks, photo_mime, photo_size, created_at, updated_at`,
+      [complaintId, userId]
+    );
+
+    await client.query(
+      `INSERT INTO complaint_status_history
+         (complaint_id, old_status, new_status, remark, changed_by)
+       VALUES ($1, 'Pending', 'Withdrawn', $2, $3)`,
+      [complaintId, data.remark, userId]
+    );
+
+    await client.query('COMMIT');
+
+    const historyResult = await query(
+      `SELECT h.id, h.old_status, h.new_status, h.remark, h.changed_at,
+              u.full_name AS changed_by_name, u.role AS changed_by_role
+       FROM complaint_status_history h
+       LEFT JOIN users u ON u.id = h.changed_by
+       WHERE h.complaint_id = $1
+       ORDER BY h.changed_at ASC, h.id ASC`,
+      [complaintId]
+    );
+
+    return res.json({
+      message: 'Complaint withdrawn successfully.',
+      complaint: mapComplaintRow(updatedResult.rows[0]),
+      history: historyResult.rows,
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    return next(err);
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   listMyComplaints,
   getMyComplaintById,
   createComplaint,
   updateMyComplaint,
+  withdrawMyComplaint,
   deleteMyComplaint,
   getComplaintPhoto,
 };

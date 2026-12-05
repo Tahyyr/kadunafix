@@ -108,6 +108,7 @@ const UI = (() => {
       'In Progress': 'badge-status-in-progress',
       Resolved: 'badge-status-resolved',
       Rejected: 'badge-status-rejected',
+      Withdrawn: 'badge-status-withdrawn',
     };
     const cls = classMap[status] || 'text-bg-secondary';
     return el('span', {

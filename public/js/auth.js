@@ -10,45 +10,49 @@ const Auth = (() => {
     return data;
   }
 
+  function highlightActiveNavLink() {
+    const path = window.location.pathname === '/' ? '/index.html' : window.location.pathname;
+    document.querySelectorAll('.site-header .nav-link').forEach((link) => {
+      if (link.getAttribute('href') === path) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
   function renderNavbar(user) {
+    highlightActiveNavLink();
+
     const navArea = document.getElementById('navAuthArea');
+    const reportBtn = document.getElementById('navReportBtn');
+    if (reportBtn) {
+      if (user && user.role === 'admin') {
+        reportBtn.href = '/admin.html';
+      } else if (user) {
+        reportBtn.href = '/dashboard.html';
+      } else {
+        reportBtn.href = '/register.html';
+      }
+    }
+
     if (!navArea) return;
     window.UI.clearElement(navArea);
 
     if (!user) {
       navArea.appendChild(
-        window.UI.el('li', { className: 'nav-item' }, [
-          window.UI.el('a', { className: 'nav-link', href: '/login.html', text: 'Log In' }),
-        ])
-      );
-      navArea.appendChild(
-        window.UI.el('li', { className: 'nav-item ms-lg-2' }, [
-          window.UI.el('a', {
-            className: 'btn btn-light btn-sm fw-semibold',
-            href: '/register.html',
-            text: 'Register',
-          }),
-        ])
+        window.UI.el('a', { className: 'nav-link', href: '/login.html', text: 'Log In' })
       );
       return;
     }
 
     const dashUrl = user.role === 'admin' ? '/admin.html' : '/dashboard.html';
-    const dashLabel = user.role === 'admin' ? 'Admin Dashboard' : 'My Complaints';
+    const dashLabel = user.role === 'admin' ? 'Admin' : 'My Complaints';
 
     navArea.appendChild(
-      window.UI.el('li', { className: 'nav-item' }, [
-        window.UI.el('a', { className: 'nav-link fw-semibold', href: dashUrl, text: dashLabel }),
-      ])
-    );
-
-    navArea.appendChild(
-      window.UI.el('li', { className: 'nav-item d-flex align-items-center ms-lg-3 me-lg-2' }, [
-        window.UI.el('span', {
-          className: 'navbar-text text-white-50 small',
-          text: `${user.full_name} (${user.role})`,
-        }),
-      ])
+      window.UI.el('a', { className: 'nav-link fw-semibold', href: dashUrl, text: dashLabel })
     );
 
     const logoutBtn = window.UI.el('button', {
@@ -67,9 +71,7 @@ const Auth = (() => {
       }
     });
 
-    navArea.appendChild(
-      window.UI.el('li', { className: 'nav-item' }, [logoutBtn])
-    );
+    navArea.appendChild(logoutBtn);
   }
 
   /**

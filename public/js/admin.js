@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const detailPhotoBox = document.getElementById('adminDetailPhotoBox');
   const detailTimeline = document.getElementById('adminDetailTimeline');
   const statusForm = document.getElementById('adminStatusForm');
+  const statusSection = document.getElementById('adminStatusSection');
+  const withdrawnNotice = document.getElementById('adminWithdrawnNotice');
   const statusSelect = document.getElementById('adminStatusSelect');
   const remarkInput = document.getElementById('adminRemarkInput');
   const saveStatusBtn = document.getElementById('saveStatusBtn');
@@ -106,6 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('adminStatInProgress').textContent = counts.in_progress ?? 0;
     document.getElementById('adminStatResolved').textContent = counts.resolved ?? 0;
     document.getElementById('adminStatRejected').textContent = counts.rejected ?? 0;
+    document.getElementById('adminStatWithdrawn').textContent = counts.withdrawn ?? 0;
 
     window.UI.clearElement(categoryBadgesEl);
     const byCategory = stats.byCategory || {};
@@ -217,8 +220,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     detailDates.textContent = `Submitted ${window.UI.formatDate(c.created_at)} • Updated ${window.UI.formatDate(c.updated_at)}`;
     detailDescription.textContent = c.description;
 
-    statusSelect.value = c.status;
-    remarkInput.value = '';
+    if (c.status === 'Withdrawn') {
+      statusSection.classList.add('d-none');
+      withdrawnNotice.classList.remove('d-none');
+    } else {
+      statusSection.classList.remove('d-none');
+      withdrawnNotice.classList.add('d-none');
+      statusSelect.value = c.status;
+      remarkInput.value = '';
+    }
 
     window.UI.clearElement(detailPhotoBox);
     if (c.has_photo) {

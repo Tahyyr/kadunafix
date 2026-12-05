@@ -20,6 +20,7 @@ router.get('/:id', complaintController.getMyComplaintById);
 router.get('/:id/photo', complaintController.getComplaintPhoto);
 router.post('/', verifyCsrf, handlePhotoUpload, complaintController.createComplaint);
 router.put('/:id', verifyCsrf, handlePhotoUpload, complaintController.updateMyComplaint);
+router.patch('/:id/withdraw', verifyCsrf, complaintController.withdrawMyComplaint);
 router.delete('/:id', verifyCsrf, complaintController.deleteMyComplaint);
 
 module.exports = router;

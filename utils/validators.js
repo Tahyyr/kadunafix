@@ -6,7 +6,8 @@
  */
 
 const ALLOWED_CATEGORIES = ['Road', 'Water', 'Streetlight', 'Other'];
-const ALLOWED_STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
+const ALLOWED_STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'];
+const ADMIN_UPDATABLE_STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
 
 /**
  * Normalizes and checks a string field length.
@@ -136,8 +137,8 @@ function validateStatusUpdate(body = {}) {
   const status = cleanString(body.status);
   const remark = cleanString(body.remark);
 
-  if (!ALLOWED_STATUSES.includes(status)) {
-    errors.push(`Status must be one of: ${ALLOWED_STATUSES.join(', ')}.`);
+  if (!ADMIN_UPDATABLE_STATUSES.includes(status)) {
+    errors.push(`Status must be one of: ${ADMIN_UPDATABLE_STATUSES.join(', ')}.`);
   }
   if (remark.length > 1000) {
     errors.push('Remark must not exceed 1000 characters.');
@@ -150,9 +151,28 @@ function validateStatusUpdate(body = {}) {
   };
 }
 
+/**
+ * Validates optional resident withdrawal reason.
+ */
+function validateWithdrawPayload(body = {}) {
+  const errors = [];
+  const remark = cleanString(body.remark);
+
+  if (remark.length > 500) {
+    errors.push('Withdrawal reason must not exceed 500 characters.');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    data: { remark: remark || 'Complaint withdrawn by resident.' },
+  };
+}
+
 module.exports = {
   ALLOWED_CATEGORIES,
   ALLOWED_STATUSES,
+  ADMIN_UPDATABLE_STATUSES,
   cleanString,
   isValidEmail,
   parsePositiveInt,
@@ -160,4 +180,5 @@ module.exports = {
   validateLogin,
   validateComplaintPayload,
   validateStatusUpdate,
+  validateWithdrawPayload,
 };

@@ -9,105 +9,138 @@
   <link href="/css/styles.css" rel="stylesheet">
 </head>
 <body data-page="home">
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-ccrs shadow-sm">
-    <div class="container">
-      <a class="navbar-brand fw-bold text-wrap" href="/index.html">
-        <i class="bi bi-megaphone-fill me-2"></i>Community Complaint Reporting System, Kaduna
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link active" href="/index.html">Home</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav align-items-lg-center gap-2" id="navAuthArea"></ul>
+  <header class="sticky-top site-header shadow-sm">
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Primary navigation">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index.html">
+          <span class="brand-mark" aria-hidden="true">KC</span>
+          <span class="brand-title">Community Complaint Reporting System, Kaduna</span>
+        </a>
+        <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+            <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+            <li class="nav-item d-none"><a class="nav-link" href="/track.html">Track a Complaint</a></li>
+            <li class="nav-item d-none"><a class="nav-link" href="/reports.html">Public Reports</a></li>
+            <li class="nav-item d-none"><a class="nav-link" href="/help.html">Help</a></li>
+            <li class="nav-item d-none"><a class="nav-link" href="/contact.html">Contact</a></li>
+            <li class="nav-item d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2" id="navAuthArea"></li>
+            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+              <a id="navReportBtn" class="btn btn-accent btn-sm fw-semibold px-3" href="/dashboard.html">Report a Problem</a>
+            </li>
+          </ul>
+        </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <main class="container py-5">
-    <section class="hero-section p-4 p-md-5 mb-5 shadow-sm">
+    <section class="hero-section p-4 p-md-5 mb-4">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <span class="badge text-bg-light text-dark mb-3">SIWES Student Project #51 • Kaduna State, Nigeria</span>
+          <span class="hero-kicker mb-2">SIWES Student Project #51 &bull; Kaduna State, Nigeria</span>
           <h1 class="display-5 fw-bold mb-3">Kaduna, see a problem? Report it and track it.</h1>
           <p class="lead mb-4 text-white-50">
             Built for Kaduna State residents and communities across all 23 LGAs—log road damage, water pipe leaks, faulty streetlights, and neighbourhood issues, attach optional photo evidence, and follow every update from Pending to Resolved.
           </p>
           <div class="d-flex flex-wrap gap-2">
-            <a id="heroPrimaryCta" href="/register.html" class="btn btn-light btn-lg fw-semibold">
-              Report a Complaint
+            <a id="heroPrimaryCta" href="/register.html" class="btn btn-accent btn-lg fw-semibold">
+              Report a Problem
             </a>
-            <a href="/login.html" class="btn btn-outline-light btn-lg">
-              Sign In
+            <a href="/track.html" class="btn btn-outline-light btn-lg d-none">
+              Track a Complaint
             </a>
           </div>
         </div>
         <div class="col-lg-4">
-          <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-25">
-            <h2 class="h5 fw-bold mb-3">Supported Categories</h2>
+          <div class="bg-white text-dark rounded-4 p-4">
+            <h2 class="h5 fw-bold mb-3">Issue Categories</h2>
             <ul class="list-unstyled mb-0 d-grid gap-2 small">
-              <li><i class="bi bi-signpost-split me-2"></i>Road &amp; Drainage</li>
-              <li><i class="bi bi-droplet me-2"></i>Water Supply &amp; Pipes</li>
-              <li><i class="bi bi-lightbulb me-2"></i>Streetlights &amp; Public Lighting</li>
-              <li><i class="bi bi-grid me-2"></i>Other Community Issues</li>
+              <li class="border-bottom pb-2"><strong>Road:</strong> Potholes, blocked culverts, damaged bridges</li>
+              <li class="border-bottom pb-2"><strong>Water:</strong> Burst pipes, leaking mains, drainage overflow</li>
+              <li class="border-bottom pb-2"><strong>Streetlight:</strong> Dark poles, fallen cables, faulty timers</li>
+              <li><strong>Other:</strong> Waste build-up and shared neighbourhood hazards</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="alert alert-info border-0 shadow-sm mb-4" role="note">
-      <i class="bi bi-info-circle-fill me-2"></i>
-      <strong>Student Project Notice:</strong> This is an independent SIWES student project (#51) built for Kaduna residents and communities. It is <strong>not</strong> an official Kaduna State Government website; reports are reviewed inside this student demonstration portal.
+    <div class="alert alert-warning border mb-4" role="note">
+      <strong>Student Project Notice:</strong> This is an independent SIWES student project (#51) for Kaduna residents and communities. It is <strong>not</strong> an official Kaduna State Government website. <strong>For emergencies, call 112.</strong>
     </div>
 
-    <section class="mb-4">
-      <h2 class="h4 fw-bold mb-3">How It Works for Kaduna Communities</h2>
-      <div class="row g-4">
-        <div class="col-md-4">
-          <div class="card surface-card h-100 p-3">
-            <div class="card-body">
-              <div class="text-primary fs-3 mb-2"><i class="bi bi-person-check"></i></div>
-              <h3 class="h5 fw-bold">1. Register &amp; Submit</h3>
-              <p class="text-muted mb-0">
-                Create a resident account, enter the area, street, landmark, and LGA in Kaduna, and optionally attach a JPG or PNG photo up to 1 MB.
-              </p>
-            </div>
-          </div>
+    <section class="surface-card p-4 p-md-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <h2 class="h3 fw-bold mb-2">From problem to resolution</h2>
+          <p class="text-muted mb-0">
+            Every report receives a unique tracking code, stays editable or withdrawable while Pending, and records every status change on a public timeline without exposing your personal contact details.
+          </p>
         </div>
-        <div class="col-md-4">
-          <div class="card surface-card h-100 p-3">
-            <div class="card-body">
-              <div class="text-success fs-3 mb-2"><i class="bi bi-qr-code"></i></div>
-              <h3 class="h5 fw-bold">2. Unique Tracking Code</h3>
-              <p class="text-muted mb-0">
-                Every submission receives a unique tracking code (such as <code>CMP-2026-00001</code>). You can edit or delete complaints while they remain Pending.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card surface-card h-100 p-3">
-            <div class="card-body">
-              <div class="text-info fs-3 mb-2"><i class="bi bi-clock-history"></i></div>
-              <h3 class="h5 fw-bold">3. Transparent Timeline</h3>
-              <p class="text-muted mb-0">
-                Project reviewers update statuses (Pending → In Progress → Resolved / Rejected) and record review remarks in your complaint history timeline.
-              </p>
-            </div>
-          </div>
+        <div class="col-lg-7">
+          <ol class="list-group list-group-numbered">
+            <li class="list-group-item py-3">
+              <strong>Submit with location &amp; optional photo:</strong> Describe the area, street, landmark, and LGA in Kaduna and optionally attach a JPG or PNG under 1 MB.
+            </li>
+            <li class="list-group-item py-3">
+              <strong>Manage while Pending:</strong> Edit details, withdraw your report, or delete it before a reviewer starts work.
+            </li>
+            <li class="list-group-item py-3">
+              <strong>Follow the status timeline:</strong> Track progress across Pending, In Progress, Resolved, Rejected, or Withdrawn using your tracking code.
+            </li>
+          </ol>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="bg-white border-top py-3 mt-auto">
-    <div class="container text-center text-muted small">
-      Community Complaint Reporting System, Kaduna &bull; SIWES Student Project #51 &bull; Not an official Kaduna State Government website.
+  <footer class="site-footer py-5 mt-auto">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="brand-mark" aria-hidden="true">KC</span>
+            <h2 class="h6 fw-bold mb-0">Community Complaint Reporting System, Kaduna</h2>
+          </div>
+          <p class="small mb-3">
+            A civic reporting and status-tracking student project built for Kaduna State residents and communities.
+          </p>
+          <span class="footer-emergency-pill">For emergencies call 112</span>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h3 class="h6 fw-bold mb-3">Quick Links</h3>
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            <li><a href="/index.html">Home</a></li>
+            <li class="d-none"><a href="/track.html">Track a Complaint</a></li>
+            <li class="d-none"><a href="/reports.html">Public Reports</a></li>
+            <li class="d-none"><a href="/help.html">Help</a></li>
+            <li class="d-none"><a href="/contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2 d-none">
+          <h3 class="h6 fw-bold mb-3">Explore</h3>
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            <li><a href="/about.html">About</a></li>
+            <li><a href="/categories.html">Categories</a></li>
+            <li><a href="/resolved.html">Resolved Issues</a></li>
+            <li><a href="/credits.html">Image Credits</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h3 class="h6 fw-bold mb-3">Project Notice</h3>
+          <p class="small mb-0">
+            This is a student SIWES project (#51) and is <strong>not</strong> an official Kaduna State Government website. Reports are reviewed inside this project portal and are not forwarded directly to government agencies.
+          </p>
+        </div>
+      </div>
+      <hr class="border-secondary opacity-25 my-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+        <span>&copy; 2026 Community Complaint Reporting System, Kaduna.</span>
+        <span>For emergencies call 112.</span>
+      </div>
     </div>
   </footer>
 

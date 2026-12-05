@@ -53,7 +53,8 @@ async function getStats(_req, res, next) {
         COUNT(*) FILTER (WHERE status = 'Pending')::int AS pending,
         COUNT(*) FILTER (WHERE status = 'In Progress')::int AS in_progress,
         COUNT(*) FILTER (WHERE status = 'Resolved')::int AS resolved,
-        COUNT(*) FILTER (WHERE status = 'Rejected')::int AS rejected
+        COUNT(*) FILTER (WHERE status = 'Rejected')::int AS rejected,
+        COUNT(*) FILTER (WHERE status = 'Withdrawn')::int AS withdrawn
       FROM complaints
     `);
 
@@ -297,6 +298,13 @@ async function updateComplaintStatus(req, res, next) {
     }
 
     const oldStatus = currentResult.rows[0].status;
+    if (oldStatus === 'Withdrawn') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        error: 'This complaint was withdrawn by the resident and cannot be changed.',
+      });
+    }
+
     const nextRemarks =
       data.remark !== null ? data.remark : currentResult.rows[0].admin_remarks;
 

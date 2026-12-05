@@ -1,6 +1,8 @@
-# Community Complaint Reporting System (SIWES Project #51)
+# Community Complaint Reporting System, Kaduna (SIWES Project #51)
 
-A full-stack civic issue reporting portal enabling community residents to report infrastructure problems (`Road`, `Water`, `Streetlight`, `Other`) to local authorities, attach optional photo evidence, and track every status change (`Pending`, `In Progress`, `Resolved`, `Rejected`) through a transparent audit timeline.
+> **Student Project Disclaimer:** This is an independent SIWES student project (#51) built for Kaduna State residents and communities. It is **not** an official Kaduna State Government website; complaints are reviewed inside this student demonstration portal.
+
+A full-stack community issue reporting portal enabling Kaduna residents to log neighbourhood infrastructure problems (`Road`, `Water`, `Streetlight`, `Other`), attach optional photo evidence, and track every status change (`Pending`, `In Progress`, `Resolved`, `Rejected`) through a transparent audit timeline.
 
 ---
 
@@ -12,11 +14,11 @@ A full-stack civic issue reporting portal enabling community residents to report
   * Submit complaints with unique sequence-generated tracking codes (`CMP-YYYY-NNNNN`) and optional JPG/PNG photo evidence (max 1 MB, stored in PostgreSQL `BYTEA`).
   * Search and filter only their own complaints by keyword/tracking code, category, and status.
   * Edit or delete their own complaints **only while status is `Pending`** (with confirmation modal).
-  * Track full chronological status history and official remarks.
+  * Track full chronological status history and reviewer remarks.
 * **Administrators:**
   * Dedicated Admin Dashboard with system-wide status and category breakdown counts.
   * Search and filter complaints across all residents.
-  * Update complaint status (`Pending`, `In Progress`, `Resolved`, `Rejected`) and add official remarks recorded in `complaint_status_history`.
+  * Update complaint status (`Pending`, `In Progress`, `Resolved`, `Rejected`) and add review remarks recorded in `complaint_status_history`.
   * Edit or delete complaints (with confirmation modal).
 * **Security:**
   * `bcryptjs` password hashing (12 rounds) and interactive masked CLI admin setup (`npm run db:admin`).

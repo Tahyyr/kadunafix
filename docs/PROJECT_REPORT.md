@@ -1,25 +1,27 @@
-# SIWES Project #51 Report — Community Complaint Reporting System
+# SIWES Project #51 Report — Community Complaint Reporting System, Kaduna
+
+> **Disclaimer:** This is a student SIWES project demonstrating a community complaint tracking workflow for Kaduna State, Nigeria. It is **not** an official Kaduna State Government website, and submissions are reviewed inside this student demonstration portal.
 
 ## 1. Problem Statement
-In many local communities, residents have no structured, transparent channel to report everyday civic infrastructure failures such as damaged roads, burst water pipes, or broken streetlights. Complaints made verbally, by phone, or on paper are easily lost, cannot be tracked by residents, lack visual evidence, and leave local authorities without a centralized dashboard to prioritize and audit resolution progress.
+In many communities across Kaduna State, residents lack a structured, transparent way to log and follow up on everyday neighbourhood infrastructure issues such as damaged roads, burst water pipes, or faulty streetlights. Informal reports made verbally or on paper are easily lost, cannot be tracked by residents, lack visual evidence, and leave reviewers without a centralized dashboard to prioritize and audit resolution progress.
 
 ---
 
 ## 2. Target Users
-1. **Community Residents:** Citizens living within the local municipality who need a fast, mobile-friendly way to submit issues with locations and optional photos, edit or withdraw mistakes before review, and track official progress.
-2. **Local Authority Administrators:** Municipal works or council officers responsible for reviewing incoming complaints, filtering issues by category or status, dispatching teams, updating complaint statuses, and recording official remarks for public accountability.
+1. **Kaduna Community Residents:** Residents across Kaduna State (covering areas, streets, landmarks, and LGAs) who need a fast, mobile-friendly way to submit issues with optional photos, edit or withdraw mistakes while `Pending`, and track progress.
+2. **Project Administrators / Reviewers:** Designated system reviewers responsible for inspecting incoming complaints, filtering issues by category or status, updating complaint statuses, and recording review remarks for transparency.
 
 ---
 
 ## 3. Proposed Solution & Architecture
-The **Community Complaint Reporting System (CommunityFix)** is a full-stack web application built with:
+The **Community Complaint Reporting System, Kaduna** is a full-stack web application built with:
 * **Frontend:** Responsive HTML5, CSS3, Bootstrap 5, and vanilla JavaScript.
 * **Backend:** Node.js + Express REST API using controller/route/middleware separation.
 * **Database:** PostgreSQL (running on PostgreSQL 19 locally and compatible with Aiven PostgreSQL in the cloud).
 
 ### Key Capabilities
 * **Unique Tracking Codes:** Every complaint receives a collision-free tracking code (`CMP-YYYY-NNNNN`) powered by a PostgreSQL `SEQUENCE`.
-* **Pending-Only Resident Edits/Deletes:** Residents can modify or delete their own complaints only while `status = 'Pending'`; once authorities begin handling an issue, the record becomes locked for residents.
+* **Pending-Only Resident Edits/Deletes:** Residents can modify or delete their own complaints only while `status = 'Pending'`; once reviewers begin handling an issue, the record becomes locked for residents.
 * **Full Status Audit Trail:** Every status change (`Pending`, `In Progress`, `Resolved`, `Rejected`) is logged in `complaint_status_history` inside an atomic SQL transaction.
 * **Database-Stored Photo Evidence:** Optional JPG/PNG photos (max 1 MB, validated by magic bytes) are stored in PostgreSQL `BYTEA` so attachments survive server restarts on Render.
 * **Defense-in-Depth Security:** `bcryptjs` password hashing, PostgreSQL-backed sessions (`connect-pg-simple`), role-based access control, Synchronizer-Token CSRF protection, rate limiting on login/registration, parameterised SQL queries, Helmet CSP headers, and `textContent`-escaped DOM output.
@@ -31,15 +33,16 @@ The **Community Complaint Reporting System (CommunityFix)** is a full-stack web 
 ### A. Home Page (`index.html`)
 ```text
 +-----------------------------------------------------------------------+
-| [CommunityFix]     Home                           [Log In] [Register] |
+| [Community Complaint Reporting System, Kaduna]  Home [Log In][Register]|
 +-----------------------------------------------------------------------+
 |  HERO BANNER                                   | Supported Categories |
-|  Report Local Community Issues Clearly         | - Road & Drainage    |
+|  Kaduna, see a problem? Report it and track it.| - Road & Drainage    |
 |  [Report a Complaint]   [Sign In]              | - Water Supply       |
 |                                                | - Streetlights       |
 |                                                | - Other              |
 +-----------------------------------------------------------------------+
-|  [1. Register & Submit]   [2. Unique Code]   [3. Transparent Timeline]|
+| [Notice: Student SIWES Project — Not an official Kaduna Govt website] |
+| [1. Register & Submit]   [2. Unique Code]   [3. Transparent Timeline] |
 +-----------------------------------------------------------------------+
 ```
 

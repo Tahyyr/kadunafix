@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       detailCreated.textContent = window.UI.formatDate(c.created_at);
       detailUpdated.textContent = window.UI.formatDate(c.updated_at);
       detailDescription.textContent = c.description;
-      detailRemarks.textContent = c.admin_remarks || 'No official remarks yet.';
+      detailRemarks.textContent = c.admin_remarks || 'No review remarks yet.';
 
       window.UI.clearElement(detailPhotoBox);
       if (c.has_photo) {

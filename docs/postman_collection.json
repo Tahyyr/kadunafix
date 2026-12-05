@@ -1,0 +1,303 @@
+{
+  "info": {
+    "_postman_id": "51c0a7e4-1234-4a5b-9c8d-000000000051",
+    "name": "Community Complaint Reporting System (SIWES #51)",
+    "description": "Postman collection for testing Auth, CSRF, Resident Complaints, Photo Uploads, and Admin Management APIs. Run 'Get CSRF Token' first (or Register/Login) — test scripts automatically save csrfToken and complaintId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "csrfToken", "value": "", "type": "string" },
+    { "key": "complaintId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & CSRF",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Get CSRF Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.csrfToken) { pm.collectionVariables.set('csrfToken', data.csrfToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/csrf"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.csrfToken) { pm.collectionVariables.set('csrfToken', data.csrfToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "item": [
+        {
+          "name": "Register Resident",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.csrfToken) { pm.collectionVariables.set('csrfToken', data.csrfToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Sample Resident\",\n  \"email\": \"resident_demo@example.com\",\n  \"phone\": \"08000000000\",\n  \"address\": \"Ward 1, Central\",\n  \"password\": \"REPLACE_WITH_TEST_PASSWORD\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.csrfToken) { pm.collectionVariables.set('csrfToken', data.csrfToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"resident_demo@example.com\",\n  \"password\": \"REPLACE_WITH_TEST_PASSWORD\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Resident Complaints",
+      "item": [
+        {
+          "name": "List My Complaints (with optional filters)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/complaints",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "complaints"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "category", "value": "Road", "disabled": true },
+                { "key": "status", "value": "Pending", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Complaint (FormData + Optional Photo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.complaint && data.complaint.id) {",
+                  "  pm.collectionVariables.set('complaintId', String(data.complaint.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title", "value": "Blocked drainage near Central Bus Stop", "type": "text" },
+                { "key": "category", "value": "Road", "type": "text" },
+                { "key": "location", "value": "Central Bus Stop, Ward 4", "type": "text" },
+                { "key": "description", "value": "Heavy rain causes water to flood across both lanes because the culvert is blocked.", "type": "text" },
+                { "key": "photo", "type": "file", "disabled": true }
+              ]
+            },
+            "url": "{{baseUrl}}/api/complaints"
+          }
+        },
+        {
+          "name": "Get My Complaint Details & History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}"
+          }
+        },
+        {
+          "name": "Get Complaint Photo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}/photo"
+          }
+        },
+        {
+          "name": "Update My Pending Complaint",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blocked drainage near Central Bus Stop (Updated)\",\n  \"category\": \"Road\",\n  \"location\": \"Central Bus Stop, Ward 4\",\n  \"description\": \"Updated description: stormwater has started entering nearby shops.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}"
+          }
+        },
+        {
+          "name": "Delete My Pending Complaint",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/complaints/{{complaintId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin Operations",
+      "item": [
+        {
+          "name": "Get Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "List All Complaints (Search & Filter)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/complaints",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "complaints"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "category", "value": "Water", "disabled": true },
+                { "key": "status", "value": "Pending", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Any Complaint Details & History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/complaints/{{complaintId}}"
+          }
+        },
+        {
+          "name": "Update Complaint Status & Add Remark",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\",\n  \"remark\": \"Public works crew dispatched for site inspection.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/complaints/{{complaintId}}/status"
+          }
+        },
+        {
+          "name": "Admin Edit Complaint Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Blocked drainage near Central Bus Stop\",\n  \"category\": \"Road\",\n  \"location\": \"Central Bus Stop, Ward 4\",\n  \"description\": \"Verified location during inspection.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/complaints/{{complaintId}}"
+          }
+        },
+        {
+          "name": "Admin Delete Complaint",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-CSRF-Token", "value": "{{csrfToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/admin/complaints/{{complaintId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

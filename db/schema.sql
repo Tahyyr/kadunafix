@@ -35,8 +35,11 @@ CREATE TABLE IF NOT EXISTS complaints (
                 ),
   user_id       INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title         VARCHAR(150) NOT NULL,
-  category      VARCHAR(30)  NOT NULL
-                CHECK (category IN ('Road', 'Water', 'Streetlight', 'Other')),
+  category      VARCHAR(40)  NOT NULL
+                CONSTRAINT chk_complaints_category
+                CHECK (category IN ('Road', 'Water', 'Streetlight', 'Drainage and Flooding', 'Waste', 'Electricity', 'Other')),
+  lga           VARCHAR(100) NOT NULL DEFAULT 'Not specified',
+  ward          VARCHAR(100) NOT NULL DEFAULT 'Not specified',
   location      VARCHAR(200) NOT NULL,
   description   TEXT         NOT NULL,
   status        VARCHAR(20)  NOT NULL DEFAULT 'Pending'
@@ -152,5 +155,33 @@ BEGIN
     ALTER TABLE complaint_status_history
       ADD CONSTRAINT chk_history_new_status
       CHECK (new_status IN ('Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'));
+  END IF;
+
+  -- Add lga and ward columns to existing complaints table if missing
+  ALTER TABLE complaints ADD COLUMN IF NOT EXISTS lga VARCHAR(100) NOT NULL DEFAULT 'Not specified';
+  ALTER TABLE complaints ADD COLUMN IF NOT EXISTS ward VARCHAR(100) NOT NULL DEFAULT 'Not specified';
+
+  -- Upgrade complaints.category CHECK constraint if it does not yet include 'Drainage and Flooding'
+  ALTER TABLE complaints ALTER COLUMN category TYPE VARCHAR(40);
+  FOR c_name IN
+    SELECT conname
+    FROM pg_constraint
+    WHERE conrelid = 'complaints'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%category%'
+      AND pg_get_constraintdef(oid) NOT ILIKE '%Drainage and Flooding%'
+  LOOP
+    EXECUTE format('ALTER TABLE complaints DROP CONSTRAINT %I', c_name);
+  END LOOP;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'complaints'::regclass
+      AND contype = 'c'
+      AND pg_get_constraintdef(oid) ILIKE '%Drainage and Flooding%'
+  ) THEN
+    ALTER TABLE complaints
+      ADD CONSTRAINT chk_complaints_category
+      CHECK (category IN ('Road', 'Water', 'Streetlight', 'Drainage and Flooding', 'Waste', 'Electricity', 'Other'));
   END IF;
 END $$;

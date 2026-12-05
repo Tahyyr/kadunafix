@@ -58,6 +58,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const editIdInput = document.getElementById('adminEditId');
   const editTitleInput = document.getElementById('adminEditTitle');
   const editCategoryInput = document.getElementById('adminEditCategory');
+  const editLgaInput = document.getElementById('adminEditLga');
+  const editWardInput = document.getElementById('adminEditWard');
   const editLocationInput = document.getElementById('adminEditLocation');
   const editDescInput = document.getElementById('adminEditDescription');
   const editPhotoInput = document.getElementById('adminEditPhoto');
@@ -112,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.UI.clearElement(categoryBadgesEl);
     const byCategory = stats.byCategory || {};
-    ['Road', 'Water', 'Streetlight', 'Other'].forEach((cat) => {
+    ['Road', 'Water', 'Streetlight', 'Drainage and Flooding', 'Waste', 'Electricity', 'Other'].forEach((cat) => {
       categoryBadgesEl.appendChild(
         window.UI.el('span', {
           className: 'badge text-bg-light border text-dark px-3 py-2',
@@ -159,7 +161,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         ]),
         window.UI.el('td', {}, [
           window.UI.el('div', { className: 'fw-semibold', text: c.title }),
-          window.UI.el('div', { className: 'small text-muted', text: c.location }),
+          window.UI.el('div', {
+            className: 'small text-muted',
+            text: `${c.lga || 'Not specified'} • ${c.ward || 'Not specified'} — ${c.location}`,
+          }),
         ]),
         window.UI.el('td', {}, [
           window.UI.el('div', { className: 'small fw-semibold', text: c.resident_name }),
@@ -216,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.UI.clearElement(detailStatus);
     detailStatus.appendChild(window.UI.createStatusBadge(c.status));
 
-    detailLocation.textContent = c.location;
+    detailLocation.textContent = `${c.lga || 'Not specified'} • ${c.ward || 'Not specified'} — ${c.location}`;
     detailDates.textContent = `Submitted ${window.UI.formatDate(c.created_at)} • Updated ${window.UI.formatDate(c.updated_at)}`;
     detailDescription.textContent = c.description;
 
@@ -266,7 +271,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  function openEditModal(c) {
+  async function openEditModal(c) {
     window.UI.clearAlert(editAlert);
     revokeObjectUrl();
     editForm.reset();
@@ -276,6 +281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     editLocationInput.value = c.location;
     editDescInput.value = c.description;
     editRemovePhotoCheck.checked = false;
+    await window.UI.initLgaWardSelects(editLgaInput, editWardInput, c.lga, c.ward);
 
     if (c.has_photo) {
       renderEditPhotoPreview(
@@ -357,6 +363,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fd = new FormData();
     fd.append('title', editTitleInput.value.trim());
     fd.append('category', editCategoryInput.value);
+    fd.append('lga', editLgaInput.value);
+    fd.append('ward', editWardInput.value);
     fd.append('location', editLocationInput.value.trim());
     fd.append('description', editDescInput.value.trim());
 

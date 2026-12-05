@@ -38,6 +38,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const editingIdInput = document.getElementById('editingComplaintId');
   const titleInput = document.getElementById('complaintTitle');
   const categoryInput = document.getElementById('complaintCategory');
+  const lgaInput = document.getElementById('complaintLga');
+  const wardInput = document.getElementById('complaintWard');
   const locationInput = document.getElementById('complaintLocation');
   const descriptionInput = document.getElementById('complaintDescription');
   const photoInput = document.getElementById('complaintPhoto');
@@ -54,6 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const detailCategory = document.getElementById('detailCategory');
   const detailStatus = document.getElementById('detailStatus');
   const detailLocation = document.getElementById('detailLocation');
+  const detailLgaWard = document.getElementById('detailLgaWard');
   const detailCreated = document.getElementById('detailCreated');
   const detailUpdated = document.getElementById('detailUpdated');
   const detailDescription = document.getElementById('detailDescription');
@@ -178,7 +181,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         ]),
         window.UI.el('td', {}, [
           window.UI.el('div', { className: 'fw-semibold', text: c.title }),
-          window.UI.el('div', { className: 'small text-muted', text: c.location }),
+          window.UI.el('div', {
+            className: 'small text-muted',
+            text: `${c.lga || 'Not specified'} • ${c.ward || 'Not specified'} — ${c.location}`,
+          }),
         ]),
         window.UI.el('td', {}, [window.UI.createCategoryBadge(c.category)]),
         window.UI.el('td', {}, [window.UI.createStatusBadge(c.status)]),
@@ -211,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  function openCreateModal() {
+  async function openCreateModal() {
     window.UI.clearAlert(modalAlert);
     revokeObjectUrl();
     complaintForm.reset();
@@ -221,10 +227,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     removePhotoWrapper.classList.add('d-none');
     removePhotoCheckbox.checked = false;
     renderPhotoPreview(null);
+    await window.UI.initLgaWardSelects(lgaInput, wardInput, '', '');
     complaintModal.show();
   }
 
-  function openEditModal(complaint) {
+  async function openEditModal(complaint) {
     window.UI.clearAlert(modalAlert);
     revokeObjectUrl();
     complaintForm.reset();
@@ -237,6 +244,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     locationInput.value = complaint.location;
     descriptionInput.value = complaint.description;
     removePhotoCheckbox.checked = false;
+    await window.UI.initLgaWardSelects(lgaInput, wardInput, complaint.lga, complaint.ward);
 
     if (complaint.has_photo) {
       removePhotoWrapper.classList.remove('d-none');
@@ -269,6 +277,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       detailStatus.appendChild(window.UI.createStatusBadge(c.status));
 
       detailLocation.textContent = c.location;
+      detailLgaWard.textContent = `${c.lga || 'Not specified'} / ${c.ward || 'Not specified'}`;
       detailCreated.textContent = window.UI.formatDate(c.created_at);
       detailUpdated.textContent = window.UI.formatDate(c.updated_at);
       detailDescription.textContent = c.description;
@@ -354,6 +363,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const editingId = editingIdInput.value;
     const title = titleInput.value.trim();
     const category = categoryInput.value;
+    const lga = lgaInput.value;
+    const ward = wardInput.value;
     const location = locationInput.value.trim();
     const description = descriptionInput.value.trim();
 
@@ -365,8 +376,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.UI.showAlert(modalAlert, 'Please choose a category.');
       return;
     }
+    if (!lga || !ward) {
+      window.UI.showAlert(modalAlert, 'Please select both LGA and Ward.');
+      return;
+    }
     if (location.length < 3) {
-      window.UI.showAlert(modalAlert, 'Location must be at least 3 characters.');
+      window.UI.showAlert(modalAlert, 'Street / landmark must be at least 3 characters.');
       return;
     }
     if (description.length < 10) {
@@ -377,6 +392,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fd = new FormData();
     fd.append('title', title);
     fd.append('category', category);
+    fd.append('lga', lga);
+    fd.append('ward', ward);
     fd.append('location', location);
     fd.append('description', description);
 

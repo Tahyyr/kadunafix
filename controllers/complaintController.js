@@ -28,6 +28,8 @@ function mapComplaintRow(row) {
     user_id: row.user_id,
     title: row.title,
     category: row.category,
+    lga: row.lga || 'Not specified',
+    ward: row.ward || 'Not specified',
     location: row.location,
     description: row.description,
     status: row.status,
@@ -93,12 +95,12 @@ async function listMyComplaints(req, res, next) {
       params.push(`%${escapeLike(search)}%`);
       const idx = params.length;
       conditions.push(
-        `(tracking_code ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR location ILIKE $${idx} ESCAPE '\\' OR description ILIKE $${idx} ESCAPE '\\')`
+        `(tracking_code ILIKE $${idx} ESCAPE '\\' OR title ILIKE $${idx} ESCAPE '\\' OR lga ILIKE $${idx} ESCAPE '\\' OR ward ILIKE $${idx} ESCAPE '\\' OR location ILIKE $${idx} ESCAPE '\\' OR description ILIKE $${idx} ESCAPE '\\')`
       );
     }
 
     const sql = `
-      SELECT id, tracking_code, user_id, title, category, location, description,
+      SELECT id, tracking_code, user_id, title, category, lga, ward, location, description,
              status, admin_remarks, photo_mime, photo_size, created_at, updated_at
       FROM complaints
       WHERE ${conditions.join(' AND ')}
@@ -133,7 +135,7 @@ async function getMyComplaintById(req, res, next) {
     const userId = req.session.user.id;
 
     const complaintResult = await query(
-      `SELECT id, tracking_code, user_id, title, category, location, description,
+      `SELECT id, tracking_code, user_id, title, category, lga, ward, location, description,
               status, admin_remarks, photo_mime, photo_size, created_at, updated_at
        FROM complaints
        WHERE id = $1 AND user_id = $2`,
@@ -185,14 +187,16 @@ async function createComplaint(req, res, next) {
     // tracking_code is generated atomically by complaint_tracking_seq DEFAULT in PostgreSQL
     const insertResult = await client.query(
       `INSERT INTO complaints
-         (user_id, title, category, location, description, status, photo_data, photo_mime, photo_size)
-       VALUES ($1, $2, $3, $4, $5, 'Pending', $6, $7, $8)
-       RETURNING id, tracking_code, user_id, title, category, location, description,
+         (user_id, title, category, lga, ward, location, description, status, photo_data, photo_mime, photo_size)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'Pending', $8, $9, $10)
+       RETURNING id, tracking_code, user_id, title, category, lga, ward, location, description,
                  status, admin_remarks, photo_mime, photo_size, created_at, updated_at`,
       [
         userId,
         data.title,
         data.category,
+        data.lga,
+        data.ward,
         data.location,
         data.description,
         photoData,
@@ -265,15 +269,17 @@ async function updateMyComplaint(req, res, next) {
     if (req.file) {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4,
-            photo_data = $5, photo_mime = $6, photo_size = $7, updated_at = NOW()
-        WHERE id = $8 AND user_id = $9 AND status = 'Pending'
-        RETURNING id, tracking_code, user_id, title, category, location, description,
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6,
+            photo_data = $7, photo_mime = $8, photo_size = $9, updated_at = NOW()
+        WHERE id = $10 AND user_id = $11 AND status = 'Pending'
+        RETURNING id, tracking_code, user_id, title, category, lga, ward, location, description,
                   status, admin_remarks, photo_mime, photo_size, created_at, updated_at
       `;
       params = [
         data.title,
         data.category,
+        data.lga,
+        data.ward,
         data.location,
         data.description,
         req.file.buffer,
@@ -285,22 +291,22 @@ async function updateMyComplaint(req, res, next) {
     } else if (removePhoto) {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4,
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6,
             photo_data = NULL, photo_mime = NULL, photo_size = NULL, updated_at = NOW()
-        WHERE id = $5 AND user_id = $6 AND status = 'Pending'
-        RETURNING id, tracking_code, user_id, title, category, location, description,
+        WHERE id = $7 AND user_id = $8 AND status = 'Pending'
+        RETURNING id, tracking_code, user_id, title, category, lga, ward, location, description,
                   status, admin_remarks, photo_mime, photo_size, created_at, updated_at
       `;
-      params = [data.title, data.category, data.location, data.description, complaintId, userId];
+      params = [data.title, data.category, data.lga, data.ward, data.location, data.description, complaintId, userId];
     } else {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4, updated_at = NOW()
-        WHERE id = $5 AND user_id = $6 AND status = 'Pending'
-        RETURNING id, tracking_code, user_id, title, category, location, description,
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6, updated_at = NOW()
+        WHERE id = $7 AND user_id = $8 AND status = 'Pending'
+        RETURNING id, tracking_code, user_id, title, category, lga, ward, location, description,
                   status, admin_remarks, photo_mime, photo_size, created_at, updated_at
       `;
-      params = [data.title, data.category, data.location, data.description, complaintId, userId];
+      params = [data.title, data.category, data.lga, data.ward, data.location, data.description, complaintId, userId];
     }
 
     const updated = await query(sql, params);
@@ -448,7 +454,7 @@ async function withdrawMyComplaint(req, res, next) {
       `UPDATE complaints
        SET status = 'Withdrawn', updated_at = NOW()
        WHERE id = $1 AND user_id = $2 AND status = 'Pending'
-       RETURNING id, tracking_code, user_id, title, category, location, description,
+       RETURNING id, tracking_code, user_id, title, category, lga, ward, location, description,
                  status, admin_remarks, photo_mime, photo_size, created_at, updated_at`,
       [complaintId, userId]
     );

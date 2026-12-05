@@ -2,14 +2,16 @@
  * middleware/upload.js
  * --------------------
  * Handles optional complaint photo uploads in memory (never written to disk).
- * Enforces max 1 MB size and strictly validates JPG/PNG by MIME type,
- * file extension, and magic-byte file signature.
+ * Accepts JPG/PNG up to 10 MB, validates magic bytes, auto-orients, strips
+ * EXIF/GPS metadata, and compresses to under 1 MB with sharp before saving.
  */
 
 const path = require('path');
 const multer = require('multer');
+const sharp = require('sharp');
 
-const MAX_PHOTO_BYTES = 1024 * 1024; // 1 MB
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB upload limit
+const MAX_STORED_BYTES = 1024 * 1024; // 1 MB stored limit in PostgreSQL
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png']);
 const ALLOWED_EXTS = new Set(['.jpg', '.jpeg', '.png']);
 
@@ -28,7 +30,7 @@ function fileFilter(_req, file, cb) {
 const uploadSinglePhoto = multer({
   storage,
   limits: {
-    fileSize: MAX_PHOTO_BYTES,
+    fileSize: MAX_UPLOAD_BYTES,
     files: 1,
   },
   fileFilter,
@@ -66,10 +68,46 @@ function detectImageMimeFromBytes(buffer) {
 }
 
 /**
- * Middleware wrapper that parses optional single photo and validates its magic bytes.
+ * Auto-orients image, strips EXIF/GPS metadata, and compresses to under 1 MB.
+ */
+async function compressPhotoBuffer(inputBuffer) {
+  const attempts = [
+    { maxDim: 1600, quality: 82 },
+    { maxDim: 1400, quality: 72 },
+    { maxDim: 1200, quality: 60 },
+    { maxDim: 1000, quality: 45 },
+  ];
+
+  for (const { maxDim, quality } of attempts) {
+    // Calling .rotate() with no arguments applies EXIF orientation;
+    // omitting .withMetadata() removes all EXIF/GPS metadata.
+    const out = await sharp(inputBuffer)
+      .rotate()
+      .resize({
+        width: maxDim,
+        height: maxDim,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality, mozjpeg: true })
+      .toBuffer();
+
+    if (out.length <= MAX_STORED_BYTES) {
+      return out;
+    }
+  }
+
+  const err = new Error('Photo could not be compressed below 1 MB. Please choose a smaller image.');
+  err.statusCode = 400;
+  throw err;
+}
+
+/**
+ * Middleware wrapper that parses optional single photo, validates magic bytes,
+ * and compresses it below 1 MB without GPS/EXIF metadata.
  */
 function handlePhotoUpload(req, res, next) {
-  uploadSinglePhoto(req, res, (err) => {
+  uploadSinglePhoto(req, res, async (err) => {
     if (err) {
       return next(err);
     }
@@ -79,19 +117,29 @@ function handlePhotoUpload(req, res, next) {
     }
 
     const detectedMime = detectImageMimeFromBytes(req.file.buffer);
-    if (!detectedMime || detectedMime !== (req.file.mimetype === 'image/jpg' ? 'image/jpeg' : req.file.mimetype)) {
+    const normalizedMime = req.file.mimetype === 'image/jpg' ? 'image/jpeg' : req.file.mimetype;
+    if (!detectedMime || detectedMime !== normalizedMime) {
       const invalidErr = new Error('Uploaded file is not a valid JPG or PNG image.');
       invalidErr.statusCode = 400;
       return next(invalidErr);
     }
 
-    req.file.validatedMime = detectedMime;
-    return next();
+    try {
+      const compressed = await compressPhotoBuffer(req.file.buffer);
+      req.file.buffer = compressed;
+      req.file.size = compressed.length;
+      req.file.validatedMime = 'image/jpeg';
+      return next();
+    } catch (compressErr) {
+      return next(compressErr);
+    }
   });
 }
 
 module.exports = {
-  MAX_PHOTO_BYTES,
+  MAX_UPLOAD_BYTES,
+  MAX_STORED_BYTES,
   detectImageMimeFromBytes,
+  compressPhotoBuffer,
   handlePhotoUpload,
 };

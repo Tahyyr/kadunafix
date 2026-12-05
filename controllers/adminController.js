@@ -29,6 +29,8 @@ function mapAdminComplaintRow(row) {
     resident_phone: row.resident_phone,
     title: row.title,
     category: row.category,
+    lga: row.lga || 'Not specified',
+    ward: row.ward || 'Not specified',
     location: row.location,
     description: row.description,
     status: row.status,
@@ -64,7 +66,15 @@ async function getStats(_req, res, next) {
       GROUP BY category
     `);
 
-    const byCategory = { Road: 0, Water: 0, Streetlight: 0, Other: 0 };
+    const byCategory = {
+      Road: 0,
+      Water: 0,
+      Streetlight: 0,
+      'Drainage and Flooding': 0,
+      Waste: 0,
+      Electricity: 0,
+      Other: 0,
+    };
     for (const row of categoryResult.rows) {
       byCategory[row.category] = row.count;
     }
@@ -113,6 +123,8 @@ async function listAllComplaints(req, res, next) {
       conditions.push(`(
         c.tracking_code ILIKE $${idx} ESCAPE '\\' OR
         c.title ILIKE $${idx} ESCAPE '\\' OR
+        c.lga ILIKE $${idx} ESCAPE '\\' OR
+        c.ward ILIKE $${idx} ESCAPE '\\' OR
         c.location ILIKE $${idx} ESCAPE '\\' OR
         c.description ILIKE $${idx} ESCAPE '\\' OR
         u.full_name ILIKE $${idx} ESCAPE '\\' OR
@@ -123,7 +135,7 @@ async function listAllComplaints(req, res, next) {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const sql = `
-      SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.location,
+      SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.lga, c.ward, c.location,
              c.description, c.status, c.admin_remarks, c.photo_mime, c.photo_size,
              c.created_at, c.updated_at,
              u.full_name AS resident_name, u.email AS resident_email, u.phone AS resident_phone
@@ -153,7 +165,7 @@ async function getComplaintById(req, res, next) {
     }
 
     const complaintResult = await query(
-      `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.location,
+      `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.lga, c.ward, c.location,
               c.description, c.status, c.admin_remarks, c.photo_mime, c.photo_size,
               c.created_at, c.updated_at,
               u.full_name AS resident_name, u.email AS resident_email, u.phone AS resident_phone
@@ -209,14 +221,16 @@ async function updateComplaint(req, res, next) {
     if (req.file) {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4,
-            photo_data = $5, photo_mime = $6, photo_size = $7, updated_at = NOW()
-        WHERE id = $8
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6,
+            photo_data = $7, photo_mime = $8, photo_size = $9, updated_at = NOW()
+        WHERE id = $10
         RETURNING id
       `;
       params = [
         data.title,
         data.category,
+        data.lga,
+        data.ward,
         data.location,
         data.description,
         req.file.buffer,
@@ -227,20 +241,20 @@ async function updateComplaint(req, res, next) {
     } else if (removePhoto) {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4,
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6,
             photo_data = NULL, photo_mime = NULL, photo_size = NULL, updated_at = NOW()
-        WHERE id = $5
+        WHERE id = $7
         RETURNING id
       `;
-      params = [data.title, data.category, data.location, data.description, complaintId];
+      params = [data.title, data.category, data.lga, data.ward, data.location, data.description, complaintId];
     } else {
       sql = `
         UPDATE complaints
-        SET title = $1, category = $2, location = $3, description = $4, updated_at = NOW()
-        WHERE id = $5
+        SET title = $1, category = $2, lga = $3, ward = $4, location = $5, description = $6, updated_at = NOW()
+        WHERE id = $7
         RETURNING id
       `;
-      params = [data.title, data.category, data.location, data.description, complaintId];
+      params = [data.title, data.category, data.lga, data.ward, data.location, data.description, complaintId];
     }
 
     const updated = await query(sql, params);
@@ -249,7 +263,7 @@ async function updateComplaint(req, res, next) {
     }
 
     const fullResult = await query(
-      `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.location,
+      `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.lga, c.ward, c.location,
               c.description, c.status, c.admin_remarks, c.photo_mime, c.photo_size,
               c.created_at, c.updated_at,
               u.full_name AS resident_name, u.email AS resident_email, u.phone AS resident_phone
@@ -332,7 +346,7 @@ async function updateComplaintStatus(req, res, next) {
 
     const [updatedResult, historyResult] = await Promise.all([
       query(
-        `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.location,
+        `SELECT c.id, c.tracking_code, c.user_id, c.title, c.category, c.lga, c.ward, c.location,
                 c.description, c.status, c.admin_remarks, c.photo_mime, c.photo_size,
                 c.created_at, c.updated_at,
                 u.full_name AS resident_name, u.email AS resident_email, u.phone AS resident_phone

@@ -1,0 +1,378 @@
+{
+  "state": "Kaduna",
+  "source": "https://github.com/temikeezy/nigeria-geojson-data (MIT License)",
+  "lgaCount": 23,
+  "wardCount": 255,
+  "lgas": [
+    {
+      "name": "Birnin Gwari",
+      "wards": [
+        "Dogon Dawa",
+        "Gayam",
+        "Kakangi",
+        "Kazagekage",
+        "Kutemesi",
+        "Kuyelo",
+        "MagajinG1",
+        "MagajinG2",
+        "MagajinG3",
+        "Randagi",
+        "Tabanni"
+      ]
+    },
+    {
+      "name": "Chikun",
+      "wards": [
+        "Chikun",
+        "Garin Arewa Tirkaniya",
+        "GwaGwada",
+        "Kakau",
+        "Kujama",
+        "Kunai",
+        "Kuriga",
+        "Narayi",
+        "Nasarawa",
+        "Rido",
+        "Sabon Tasha",
+        "Unguwan Yelwa"
+      ]
+    },
+    {
+      "name": "Giwa",
+      "wards": [
+        "Danmahawayi",
+        "Galadimawa",
+        "Gangara",
+        "Giwa",
+        "Idasu",
+        "Kadage",
+        "Kakangi",
+        "Kidandan",
+        "Pan Hauya",
+        "Shika",
+        "Yakawada"
+      ]
+    },
+    {
+      "name": "Igabi",
+      "wards": [
+        "Afaka",
+        "Birnin Yero",
+        "Gadan Gayan",
+        "Gwaraji",
+        "Igabi",
+        "Kerawa",
+        "Rigachiku",
+        "Rigasa",
+        "Sabon Birnin Daji",
+        "Turunku",
+        "Zangon Aya"
+      ]
+    },
+    {
+      "name": "Ikara",
+      "wards": [
+        "Auchan",
+        "Ikara",
+        "Janfala",
+        "K/Kogi",
+        "Kuya",
+        "Paki",
+        "Pala",
+        "Rumi",
+        "Saulawa",
+        "Saya-Saya"
+      ]
+    },
+    {
+      "name": "Jaba",
+      "wards": [
+        "Chori",
+        "Daddu",
+        "Dura/Bitaro",
+        "Fada",
+        "Fai",
+        "Nduyah",
+        "Nok",
+        "Sabchem",
+        "Sabzuro",
+        "Sambam"
+      ]
+    },
+    {
+      "name": "Jema'a",
+      "wards": [
+        "Asso",
+        "Atuku",
+        "Bedde",
+        "Godogodo",
+        "Jagindi",
+        "Kafanchan 'A'",
+        "Kafanchan 'B'",
+        "Kagoma",
+        "Kaninkon",
+        "Maigizo 'A'",
+        "Takau 'B'"
+      ]
+    },
+    {
+      "name": "Kachia",
+      "wards": [
+        "Agunu",
+        "Ankwa",
+        "Awon",
+        "Bishini",
+        "Doka",
+        "Gidan Tagwai",
+        "Gumel",
+        "Kachia Urban",
+        "Katari",
+        "Kurmin Musa",
+        "Kwaturu",
+        "Sabon Sarki"
+      ]
+    },
+    {
+      "name": "Kaduna North",
+      "wards": [
+        "Badarawa",
+        "Gabasawa",
+        "Gaji",
+        "Hayin Banki",
+        "Kabala Costain/Doki",
+        "Kawo",
+        "Kwarau",
+        "Maiburji",
+        "Shaba",
+        "Unguwan Dosa",
+        "Unguwan Liman",
+        "Unguwan Sarki",
+        "Unguwan Shanu"
+      ]
+    },
+    {
+      "name": "Kaduna South",
+      "wards": [
+        "Badiko",
+        "Barnawa",
+        "Kakuri Gwari",
+        "Kakuri Hausa",
+        "Makera",
+        "Sabon Gari North",
+        "Sabon Gari South",
+        "Television",
+        "Tudun Nuwapa",
+        "Tudun Wada North",
+        "Tudun Wada South",
+        "Tudun Wada West",
+        "Unguwan Sanusi"
+      ]
+    },
+    {
+      "name": "Kagarko",
+      "wards": [
+        "Aribi",
+        "Iddah",
+        "Jere North",
+        "Jere South",
+        "Kagarko North",
+        "Kagarko South",
+        "Katugal",
+        "Kukui",
+        "Kurmin Jibrin",
+        "Kushe"
+      ]
+    },
+    {
+      "name": "Kajuru",
+      "wards": [
+        "Afogo",
+        "Buda",
+        "Idon",
+        "Kajuru",
+        "Kallah",
+        "Kasuwan Magani",
+        "Kufana",
+        "Maro",
+        "Rimau",
+        "Tantatu"
+      ]
+    },
+    {
+      "name": "Kaura",
+      "wards": [
+        "Agban",
+        "Bondon",
+        "Fada",
+        "Kadarko",
+        "Kaura",
+        "Kpak",
+        "Kukum",
+        "Mallagum",
+        "Manchok",
+        "Zankan"
+      ]
+    },
+    {
+      "name": "Kauru",
+      "wards": [
+        "Badurum Sama",
+        "Bital",
+        "Damakasuwa",
+        "Dawaki",
+        "Geshere",
+        "Kamaru",
+        "Kauru East",
+        "Kauru West",
+        "Kwassam",
+        "Makami",
+        "Pari"
+      ]
+    },
+    {
+      "name": "Kubau",
+      "wards": [
+        "Anchau",
+        "Damau",
+        "Dutsen Wai",
+        "Haskiya",
+        "Kargi",
+        "Karreh",
+        "Kubau",
+        "Mah",
+        "Pambegua",
+        "Zabi",
+        "Zuntu"
+      ]
+    },
+    {
+      "name": "Kudan",
+      "wards": [
+        "Doka",
+        "Garu",
+        "Hunkuyi",
+        "Kauran Wali North",
+        "Kauran Wali South",
+        "Kudan",
+        "Likoro",
+        "Sabon Gari Hunkuyi",
+        "Taban Sani",
+        "Zabi"
+      ]
+    },
+    {
+      "name": "Lere",
+      "wards": [
+        "Abadawa",
+        "Dan Alhaji",
+        "Garu",
+        "Gure/Kahugu",
+        "Kayarda",
+        "Lazuru",
+        "Lere",
+        "Rimin Kura",
+        "Sabon Birni",
+        "Saminaka",
+        "Yar Kasuwa"
+      ]
+    },
+    {
+      "name": "Makarfi",
+      "wards": [
+        "Daguziri",
+        "Dandamisa",
+        "Gazara",
+        "Gimi",
+        "Gubuchi",
+        "Gwanki",
+        "Makarfi",
+        "Mayere",
+        "Nassarawan Doya",
+        "Tudun Wada"
+      ]
+    },
+    {
+      "name": "Sabon Gari",
+      "wards": [
+        "Basawa",
+        "Bomo",
+        "Chikaji",
+        "Dogarawa",
+        "Hanwa",
+        "Jama'a",
+        "Jushi Waje",
+        "Muchia",
+        "Samaru",
+        "Unguwan Gabas",
+        "Zabi"
+      ]
+    },
+    {
+      "name": "Sanga",
+      "wards": [
+        "Aboro",
+        "Arak",
+        "Ayu",
+        "Bokana",
+        "Fadan Karshi",
+        "Gidan Waya",
+        "Gwantu",
+        "Nandu",
+        "Ninzam North",
+        "Ninzam South",
+        "Ninzam West",
+        "Wasa Station"
+      ]
+    },
+    {
+      "name": "Soba",
+      "wards": [
+        "Dan Wata",
+        "Gamagira",
+        "Garun Gwanki",
+        "Gimba",
+        "Kinkiba",
+        "Kwassallo",
+        "Maigana",
+        "Rahama",
+        "Richifa",
+        "Soba",
+        "Turawa"
+      ]
+    },
+    {
+      "name": "Zangon Kataf",
+      "wards": [
+        "Gidan Jatau",
+        "Gora",
+        "Kamantan",
+        "Kamuru Ikulu North",
+        "Madakiya",
+        "Unguwar Gaiya",
+        "Unguwar Rimi",
+        "Zaman Dabo",
+        "Zangon Urban",
+        "Zonkwa",
+        "Zonzon"
+      ]
+    },
+    {
+      "name": "Zaria",
+      "wards": [
+        "Dambo",
+        "Dutsen Abba",
+        "Gyallesu",
+        "Kaura",
+        "Kufena",
+        "Kwarbai \"A\"",
+        "Kwarbai \"B\"",
+        "Limancin-Kona",
+        "Tudun Wada",
+        "Tukur Tukur",
+        "Unguwan Fatika",
+        "Unguwan Juma",
+        "Wucicciri"
+      ]
+    }
+  ]
+}

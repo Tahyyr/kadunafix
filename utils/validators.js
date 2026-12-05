@@ -5,7 +5,17 @@
  * Validates user input before it reaches controllers or SQL queries.
  */
 
-const ALLOWED_CATEGORIES = ['Road', 'Water', 'Streetlight', 'Other'];
+const { isValidKadunaLgaWard } = require('./kadunaLocations');
+
+const ALLOWED_CATEGORIES = [
+  'Road',
+  'Water',
+  'Streetlight',
+  'Drainage and Flooding',
+  'Waste',
+  'Electricity',
+  'Other',
+];
 const ALLOWED_STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected', 'Withdrawn'];
 const ADMIN_UPDATABLE_STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
 
@@ -106,6 +116,8 @@ function validateComplaintPayload(body = {}) {
   const errors = [];
   const title = cleanString(body.title);
   const category = cleanString(body.category);
+  const lga = cleanString(body.lga);
+  const ward = cleanString(body.ward);
   const location = cleanString(body.location);
   const description = cleanString(body.description);
 
@@ -115,8 +127,11 @@ function validateComplaintPayload(body = {}) {
   if (!ALLOWED_CATEGORIES.includes(category)) {
     errors.push(`Category must be one of: ${ALLOWED_CATEGORIES.join(', ')}.`);
   }
+  if (!lga || !ward || !isValidKadunaLgaWard(lga, ward)) {
+    errors.push('Please select a valid Kaduna LGA and matching Ward.');
+  }
   if (location.length < 3 || location.length > 200) {
-    errors.push('Location must be between 3 and 200 characters.');
+    errors.push('Street / landmark must be between 3 and 200 characters.');
   }
   if (description.length < 10 || description.length > 2000) {
     errors.push('Description must be between 10 and 2000 characters.');
@@ -125,7 +140,7 @@ function validateComplaintPayload(body = {}) {
   return {
     valid: errors.length === 0,
     errors,
-    data: { title, category, location, description },
+    data: { title, category, lga, ward, location, description },
   };
 }
 

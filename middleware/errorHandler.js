@@ -19,7 +19,7 @@ function errorHandler(err, _req, res, _next) {
   // Multer file upload errors
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ error: 'Photo size must not exceed 1 MB.' });
+      return res.status(400).json({ error: 'Photo size must not exceed 10 MB.' });
     }
     return res.status(400).json({ error: `Upload error: ${err.message}` });
   }

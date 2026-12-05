@@ -170,7 +170,7 @@ const UI = (() => {
   }
 
   /**
-   * Validates a selected image file on the client before upload (JPG/PNG, max 1 MB).
+   * Validates a selected image file on the client before upload (JPG/PNG, max 10 MB).
    */
   function validateImageFile(file) {
     if (!file) return null;
@@ -178,10 +178,59 @@ const UI = (() => {
     if (!allowed.includes(file.type)) {
       return 'Only JPG and PNG images are allowed.';
     }
-    if (file.size > 1024 * 1024) {
-      return 'Photo must not exceed 1 MB.';
+    if (file.size > 10 * 1024 * 1024) {
+      return 'Photo must not exceed 10 MB.';
     }
     return null;
+  }
+
+  let kadunaCache = null;
+
+  async function loadKadunaLocations() {
+    if (kadunaCache) return kadunaCache;
+    const res = await fetch('/data/kaduna-lgas-wards.json', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Could not load Kaduna LGA and Ward list.');
+    kadunaCache = await res.json();
+    return kadunaCache;
+  }
+
+  function populateWardOptions(wardSelect, lgas, selectedLga, selectedWard = '') {
+    clearElement(wardSelect);
+    const lgaObj = lgas.find((l) => l.name === selectedLga);
+    if (!lgaObj) {
+      wardSelect.disabled = true;
+      wardSelect.appendChild(el('option', { value: '', text: 'Select an LGA first...' }));
+      return;
+    }
+    wardSelect.disabled = false;
+    wardSelect.appendChild(el('option', { value: '', text: 'Choose ward...' }));
+    lgaObj.wards.forEach((w) => {
+      wardSelect.appendChild(el('option', { value: w, text: w }));
+    });
+    if (selectedWard && lgaObj.wards.includes(selectedWard)) {
+      wardSelect.value = selectedWard;
+    }
+  }
+
+  async function initLgaWardSelects(lgaSelect, wardSelect, selectedLga = '', selectedWard = '') {
+    const data = await loadKadunaLocations();
+    const lgas = data.lgas || [];
+    clearElement(lgaSelect);
+    lgaSelect.appendChild(el('option', { value: '', text: 'Choose LGA...' }));
+    lgas.forEach((l) => {
+      lgaSelect.appendChild(el('option', { value: l.name, text: l.name }));
+    });
+    if (selectedLga && lgas.some((l) => l.name === selectedLga)) {
+      lgaSelect.value = selectedLga;
+    }
+    populateWardOptions(wardSelect, lgas, lgaSelect.value, selectedWard);
+
+    if (!lgaSelect.dataset.boundWardListener) {
+      lgaSelect.addEventListener('change', () => {
+        populateWardOptions(wardSelect, lgas, lgaSelect.value, '');
+      });
+      lgaSelect.dataset.boundWardListener = 'true';
+    }
   }
 
   /**
@@ -219,6 +268,8 @@ const UI = (() => {
     createCategoryBadge,
     renderTimeline,
     validateImageFile,
+    loadKadunaLocations,
+    initLgaWardSelects,
     setButtonLoading,
   };
 })();

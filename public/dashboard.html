@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resident Dashboard • Community Complaint Reporting System, Kaduna</title>
+  <title>Resident Dashboard &bull; KadunaFix</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/css/styles.css" rel="stylesheet">
@@ -13,8 +13,8 @@
     <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Primary navigation">
       <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index.html">
-          <span class="brand-mark" aria-hidden="true">KC</span>
-          <span class="brand-title">Community Complaint Reporting System, Kaduna</span>
+          <span class="brand-mark" aria-hidden="true">KF</span>
+          <span class="brand-title">KadunaFix</span>
         </a>
         <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -104,6 +104,9 @@
               <option value="Road">Road</option>
               <option value="Water">Water</option>
               <option value="Streetlight">Streetlight</option>
+              <option value="Drainage and Flooding">Drainage and Flooding</option>
+              <option value="Waste">Waste</option>
+              <option value="Electricity">Electricity</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -172,20 +175,36 @@
             </div>
 
             <div class="row g-3 mb-3">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <label for="complaintCategory" class="form-label">Category <span class="text-danger">*</span></label>
                 <select class="form-select" id="complaintCategory" required>
                   <option value="">Choose category...</option>
                   <option value="Road">Road</option>
                   <option value="Water">Water</option>
                   <option value="Streetlight">Streetlight</option>
+                  <option value="Drainage and Flooding">Drainage and Flooding</option>
+                  <option value="Waste">Waste</option>
+                  <option value="Electricity">Electricity</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
-              <div class="col-md-7">
-                <label for="complaintLocation" class="form-label">Location / Landmark <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="complaintLocation" minlength="3" maxlength="200" placeholder="Area, street, landmark and LGA" required>
+              <div class="col-md-4">
+                <label for="complaintLga" class="form-label">LGA (Kaduna) <span class="text-danger">*</span></label>
+                <select class="form-select" id="complaintLga" required>
+                  <option value="">Choose LGA...</option>
+                </select>
               </div>
+              <div class="col-md-4">
+                <label for="complaintWard" class="form-label">Ward <span class="text-danger">*</span></label>
+                <select class="form-select" id="complaintWard" disabled required>
+                  <option value="">Select an LGA first...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="complaintLocation" class="form-label">Street / Landmark <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="complaintLocation" minlength="3" maxlength="200" placeholder="Area, street, landmark and LGA" required>
             </div>
 
             <div class="mb-3">
@@ -194,7 +213,7 @@
             </div>
 
             <div class="mb-3">
-              <label for="complaintPhoto" class="form-label">Optional Photo Evidence (JPG or PNG, max 1 MB)</label>
+              <label for="complaintPhoto" class="form-label">Optional Photo Evidence (JPG or PNG, max 10 MB &mdash; compressed automatically)</label>
               <input class="form-control" type="file" id="complaintPhoto" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
             </div>
 
@@ -234,9 +253,10 @@
           </div>
 
           <div class="row g-2 small text-muted mb-3">
-            <div class="col-md-6"><strong>Location:</strong> <span id="detailLocation"></span></div>
-            <div class="col-md-3"><strong>Submitted:</strong> <span id="detailCreated"></span></div>
-            <div class="col-md-3"><strong>Updated:</strong> <span id="detailUpdated"></span></div>
+            <div class="col-md-6"><strong>LGA / Ward:</strong> <span id="detailLgaWard"></span></div>
+            <div class="col-md-6"><strong>Street / Landmark:</strong> <span id="detailLocation"></span></div>
+            <div class="col-md-6"><strong>Submitted:</strong> <span id="detailCreated"></span></div>
+            <div class="col-md-6"><strong>Updated:</strong> <span id="detailUpdated"></span></div>
           </div>
 
           <div class="mb-3">
@@ -268,7 +288,7 @@
 
   <!-- Delete Confirmation Modal -->
   <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-title h5 fw-bold text-danger" id="deleteModalLabel">Confirm Delete</h2>
@@ -288,7 +308,7 @@
 
   <!-- Withdraw Confirmation Modal -->
   <div class="modal fade" id="withdrawModal" tabindex="-1" aria-labelledby="withdrawModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-title h5 fw-bold" id="withdrawModalLabel">Withdraw Complaint</h2>
@@ -315,8 +335,8 @@
       <div class="row g-4">
         <div class="col-lg-4">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="brand-mark" aria-hidden="true">KC</span>
-            <h2 class="h6 fw-bold mb-0">Community Complaint Reporting System, Kaduna</h2>
+            <span class="brand-mark" aria-hidden="true">KF</span>
+            <h2 class="h6 fw-bold mb-0">KadunaFix</h2>
           </div>
           <p class="small mb-3">
             A civic reporting and status-tracking student project built for Kaduna State residents and communities.
@@ -345,13 +365,13 @@
         <div class="col-lg-4">
           <h3 class="h6 fw-bold mb-3">Project Notice</h3>
           <p class="small mb-0">
-            This is a student SIWES project (#51) and is <strong>not</strong> an official Kaduna State Government website.
+            This is a student project and is <strong>not</strong> an official Kaduna State Government website.
           </p>
         </div>
       </div>
       <hr class="border-secondary opacity-25 my-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
-        <span>&copy; 2026 Community Complaint Reporting System, Kaduna.</span>
+        <span>&copy; 2026 KadunaFix.</span>
         <span>For emergencies call 112.</span>
       </div>
     </div>

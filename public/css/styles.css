@@ -334,6 +334,20 @@ a:hover {
   margin: 0 auto;
 }
 
+/* Ensure Bootstrap scrollable modals scroll properly even when <form> wraps header/body/footer */
+.modal-dialog-scrollable .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 100%;
+  min-height: 0;
+}
+
+.modal-dialog-scrollable .modal-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Full Civic Footer */
 .site-footer {
   background-color: var(--ccrs-green-950);

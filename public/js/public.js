@@ -8,6 +8,53 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const page = document.body.dataset.page;
 
+  // 0. Home Page live counters + last 5 recent reports (index.html)
+  if (page === 'home') {
+    try {
+      const data = await window.ApiClient.request('/api/public/reports', { method: 'GET' });
+      const live = data.liveStats || {};
+      const wk = document.getElementById('homeReportsWeek');
+      const mo = document.getElementById('homeResolvedMonth');
+      const up = document.getElementById('homeTotalUpdates');
+      if (wk) wk.textContent = String(live.reports_this_week ?? 0);
+      if (mo) mo.textContent = String(live.resolved_this_month ?? 0);
+      if (up) up.textContent = String(live.total_status_updates ?? 0);
+
+      const recentBody = document.getElementById('homeRecentBody');
+      if (recentBody) {
+        window.UI.clearElement(recentBody);
+        const rows = (data.reports || []).slice(0, 5);
+        if (!rows.length) {
+          recentBody.appendChild(
+            window.UI.el('tr', {}, [
+              window.UI.el('td', { colSpan: 5, className: 'text-center text-muted py-4', text: 'No reports submitted yet.' }),
+            ])
+          );
+        } else {
+          rows.forEach((r) => {
+            recentBody.appendChild(
+              window.UI.el('tr', {}, [
+                window.UI.el('td', {}, [
+                  window.UI.el('a', {
+                    href: `/track.html?code=${encodeURIComponent(r.tracking_code)}`,
+                    className: 'tracking-code text-decoration-none',
+                    text: r.tracking_code,
+                  }),
+                ]),
+                window.UI.el('td', {}, [window.UI.createCategoryBadge(r.category)]),
+                window.UI.el('td', { className: 'small', text: `${r.lga} / ${r.ward}` }),
+                window.UI.el('td', {}, [window.UI.createStatusBadge(r.status)]),
+                window.UI.el('td', { className: 'small text-muted', text: window.UI.formatDate(r.created_at) }),
+              ])
+            );
+          });
+        }
+      }
+    } catch (_err) {
+      // Keep default 0s if API unavailable
+    }
+  }
+
   // 1. Track a Complaint (track.html)
   if (page === 'track') {
     const form = document.getElementById('trackForm');

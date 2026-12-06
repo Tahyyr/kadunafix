@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KadunaFix &bull; Kaduna Community Complaint Reporting</title>
+  <title>KadunaFix &bull; Report and Track Community Issues</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/css/styles.css" rel="stylesheet">
 </head>
 <body data-page="home">
@@ -21,7 +20,6 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
           <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
-            <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
             <li class="nav-item"><a class="nav-link" href="/track.html">Track a Complaint</a></li>
             <li class="nav-item"><a class="nav-link" href="/reports.html">Public Reports</a></li>
             <li class="nav-item"><a class="nav-link" href="/help.html">Help</a></li>
@@ -36,149 +34,307 @@
     </nav>
   </header>
 
-  <main class="container py-5">
-    <section class="hero-section p-4 p-md-5 mb-4">
+  <main>
+    <!-- 1. Hero -->
+    <section class="hero-section rounded-0 border-0 py-5">
       <picture class="hero-bg-picture">
         <source media="(max-width: 599px)" srcset="/images/hero-kaduna-road-portrait.webp">
         <img
           src="/images/hero-kaduna-road-960.webp"
           srcset="/images/hero-kaduna-road-480.webp 480w, /images/hero-kaduna-road-960.webp 960w, /images/hero-kaduna-road-1600.webp 1600w"
-          sizes="(max-width: 599px) 100vw, 90vw"
+          sizes="100vw"
           width="1600"
           height="900"
           fetchpriority="high"
-          alt="Road leading to Barnawa Complex in Kaduna State, Nigeria"
+          alt="Asphalt road in a residential neighbourhood"
           class="hero-bg-img">
       </picture>
       <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="row align-items-center g-4 hero-content">
-        <div class="col-lg-8">
-          <span class="hero-kicker mb-2">Kaduna State, Nigeria &bull; Community Issue Tracker</span>
-          <h1 class="display-5 fw-bold mb-3">Kaduna, see a problem? Report it and track it.</h1>
-          <p class="lead mb-4 text-white-50">
-            Built for Kaduna State residents and communities across all 23 LGAs—log road damage, water pipe leaks, faulty streetlights, and neighbourhood issues, attach optional photo evidence, and follow every update from Pending to Resolved.
-          </p>
-          <div class="d-flex flex-wrap gap-2">
-            <a id="heroPrimaryCta" href="/register.html" class="btn btn-accent btn-lg fw-semibold">
-              Report a Problem
-            </a>
-            <a href="/track.html" class="btn btn-outline-light btn-lg">
-              Track a Complaint
-            </a>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="bg-white text-dark rounded-4 p-4">
-            <h2 class="h5 fw-bold mb-3">Issue Categories</h2>
-            <ul class="list-unstyled mb-0 d-grid gap-2 small">
-              <li class="border-bottom pb-2"><strong>Road:</strong> Potholes, damaged bridges, worn junctions</li>
-              <li class="border-bottom pb-2"><strong>Water:</strong> Burst pipes, leaking mains, supply outages</li>
-              <li class="border-bottom pb-2"><strong>Streetlight:</strong> Dark poles, fallen cables, faulty timers</li>
-              <li class="border-bottom pb-2"><strong>Drainage and Flooding:</strong> Blocked culverts, stormwater overflow</li>
-              <li class="border-bottom pb-2"><strong>Waste:</strong> Uncollected refuse, overflowing bins</li>
-              <li class="border-bottom pb-2"><strong>Electricity:</strong> Damaged poles, exposed lines, transformer faults</li>
-              <li><strong>Other:</strong> Shared neighbourhood hazards</li>
-            </ul>
+      <div class="container py-4 py-md-5 hero-content">
+        <div class="row">
+          <div class="col-lg-8">
+            <h1 class="fw-bold mb-3">Kaduna, see a problem? Report it and track it.</h1>
+            <p class="lead mb-4 text-white">
+              Log damaged roads, blocked drains, water leaks, broken streetlights, waste, or power faults in your ward and follow every status update.
+            </p>
+            <form action="/reports.html" method="get" class="row g-2 align-items-center mb-3">
+              <div class="col-sm-8">
+                <label for="heroSearchInput" class="visually-hidden">Enter your area, ward or LGA</label>
+                <input type="search" id="heroSearchInput" name="search" class="form-control form-control-lg" placeholder="Enter your area, ward or LGA">
+              </div>
+              <div class="col-sm-4">
+                <a id="heroPrimaryCta" href="/dashboard.html" class="btn btn-accent btn-lg w-100 fw-semibold">
+                  Report a Problem
+                </a>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="alert alert-warning border mb-4" role="note">
-      <strong>Student Project Notice:</strong> KadunaFix is an independent student project for Kaduna residents and communities. It is <strong>not</strong> an official Kaduna State Government website. <strong>For emergencies, call 112.</strong>
-    </div>
-
-    <section class="surface-card p-4 p-md-5">
-      <div class="row g-4 align-items-center">
-        <div class="col-lg-5">
-          <h2 class="h3 fw-bold mb-2">From problem to resolution</h2>
-          <p class="text-muted mb-0">
-            Every report receives a unique tracking code, stays editable or withdrawable while Pending, and records every status change on a public timeline without exposing your personal contact details.
-          </p>
-        </div>
-        <div class="col-lg-7">
-          <ol class="list-group list-group-numbered">
-            <li class="list-group-item py-3">
-              <strong>Submit with location &amp; optional photo:</strong> Describe the area, street, landmark, and LGA in Kaduna and optionally attach a JPG or PNG under 1 MB.
-            </li>
-            <li class="list-group-item py-3">
-              <strong>Manage while Pending:</strong> Edit details, withdraw your report, or delete it before a reviewer starts work.
-            </li>
-            <li class="list-group-item py-3">
-              <strong>Follow the status timeline:</strong> Track progress across Pending, In Progress, Resolved, Rejected, or Withdrawn using your tracking code.
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="surface-card p-4 p-md-5 mb-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
-        <div>
-          <h2 class="h3 fw-bold mb-1">Issue Illustrations Across Nigeria</h2>
-          <p class="text-muted small mb-0">
-            Example illustrations of common infrastructure categories (general Nigerian scenes, not completed repairs).
-          </p>
-        </div>
-        <a href="/categories.html" class="btn btn-outline-primary btn-sm">View All Categories</a>
-      </div>
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-4">
-          <figure class="mb-0">
-            <picture>
-              <source media="(max-width: 599px)" srcset="/images/water-borehole-portrait.webp">
-              <img src="/images/water-borehole-960.webp" srcset="/images/water-borehole-480.webp 480w, /images/water-borehole-960.webp 960w, /images/water-borehole-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Hand-operated community borehole water pump in Nigeria (illustration)" class="illustration-img mb-2">
-            </picture>
-            <figcaption class="small text-muted"><strong>Water (Illustration):</strong> Community borehole pump (Oyo State, Nigeria).</figcaption>
-          </figure>
-        </div>
-        <div class="col-md-6 col-lg-4">
-          <figure class="mb-0">
-            <picture>
-              <source media="(max-width: 599px)" srcset="/images/streetlight-night-portrait.webp">
-              <img src="/images/streetlight-night-960.webp" srcset="/images/streetlight-night-480.webp 480w, /images/streetlight-night-960.webp 960w, /images/streetlight-night-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Road with streetlights at night in Northern Nigeria (illustration)" class="illustration-img mb-2">
-            </picture>
-            <figcaption class="small text-muted"><strong>Streetlight (Illustration):</strong> Night street lighting (Kano, Nigeria).</figcaption>
-          </figure>
-        </div>
-        <div class="col-md-6 col-lg-4">
-          <figure class="mb-0">
-            <picture>
-              <source media="(max-width: 599px)" srcset="/images/drainage-channel-portrait.webp">
-              <img src="/images/drainage-channel-960.webp" srcset="/images/drainage-channel-480.webp 480w, /images/drainage-channel-960.webp 960w, /images/drainage-channel-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Blocked roadside drainage channel in Nigeria (illustration)" class="illustration-img mb-2">
-            </picture>
-            <figcaption class="small text-muted"><strong>Drainage &amp; Flooding (Illustration):</strong> Blocked roadside drain.</figcaption>
-          </figure>
-        </div>
-        <div class="col-md-6 col-lg-4">
-          <figure class="mb-0">
-            <picture>
-              <source media="(max-width: 599px)" srcset="/images/waste-disposal-portrait.webp">
-              <img src="/images/waste-disposal-960.webp" srcset="/images/waste-disposal-480.webp 480w, /images/waste-disposal-960.webp 960w, /images/waste-disposal-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Solid waste materials for disposal in Nigeria (illustration)" class="illustration-img mb-2">
-            </picture>
-            <figcaption class="small text-muted"><strong>Waste (Illustration):</strong> Neighbourhood waste collection point.</figcaption>
-          </figure>
-        </div>
-        <div class="col-md-6 col-lg-4">
-          <figure class="mb-0">
-            <picture>
-              <source media="(max-width: 599px)" srcset="/images/electricity-poles-portrait.webp">
-              <img src="/images/electricity-poles-960.webp" srcset="/images/electricity-poles-480.webp 480w, /images/electricity-poles-960.webp 960w, /images/electricity-poles-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Overhead electricity power poles in Jos, Nigeria (illustration)" class="illustration-img mb-2">
-            </picture>
-            <figcaption class="small text-muted"><strong>Electricity (Illustration):</strong> Power poles and lines (Jos, Nigeria).</figcaption>
-          </figure>
-        </div>
-        <div class="col-md-6 col-lg-4">
-          <div class="surface-card p-3 h-100 d-flex flex-column justify-content-between bg-light">
-            <div>
-              <h3 class="h6 fw-bold mb-2">Southern Kaduna LGA Map</h3>
-              <picture>
-                <img src="/images/kaduna-lga-map-960.webp" srcset="/images/kaduna-lga-map-960.webp 960w, /images/kaduna-lga-map-1600.webp 1600w" sizes="(max-width: 991px) 100vw, 33vw" width="1600" height="1477" loading="lazy" alt="Map of Southern Kaduna by Local Government Area" class="map-img mb-2">
-              </picture>
+    <!-- 2. How to report a problem (4 steps) -->
+    <section class="band-white py-5">
+      <div class="container">
+        <h2 class="h3 fw-bold mb-4">How to report a problem</h2>
+        <div class="row g-4">
+          <div class="col-sm-6 col-lg-3">
+            <div class="surface-card p-3 h-100">
+              <div class="tracking-code d-inline-block mb-2">Step 1</div>
+              <h3 class="h6 fw-bold">Pick LGA and ward</h3>
+              <p class="small text-muted mb-0">Choose your Local Government Area and matching ward, then add a street or landmark.</p>
             </div>
-            <p class="small text-muted mb-0">Map of Southern Kaduna LGAs (CC BY-SA 4.0, Kambai Akau). All 23 Kaduna LGAs and 255 wards are supported in the form.</p>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="surface-card p-3 h-100">
+              <div class="tracking-code d-inline-block mb-2">Step 2</div>
+              <h3 class="h6 fw-bold">Describe the problem</h3>
+              <p class="small text-muted mb-0">Select a category and write a clear summary of what needs attention.</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="surface-card p-3 h-100">
+              <div class="tracking-code d-inline-block mb-2">Step 3</div>
+              <h3 class="h6 fw-bold">Add a photo</h3>
+              <p class="small text-muted mb-0">Optionally attach a JPG or PNG photo up to 10 MB; it is compressed automatically.</p>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="surface-card p-3 h-100">
+              <div class="tracking-code d-inline-block mb-2">Step 4</div>
+              <h3 class="h6 fw-bold">Track it with your code</h3>
+              <p class="small text-muted mb-0">Use your unique tracking code to check status updates anytime.</p>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 3. Three live counters -->
+    <section class="band-tint py-5">
+      <div class="container">
+        <div class="row g-4 text-center">
+          <div class="col-md-4">
+            <div class="stat-card p-4">
+              <div class="stat-value text-dark" id="homeReportsWeek">0</div>
+              <div class="small text-muted mt-1">Reports this week</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card p-4">
+              <div class="stat-value text-success" id="homeResolvedMonth">0</div>
+              <div class="small text-muted mt-1">Resolved this month</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card p-4">
+              <div class="stat-value text-dark" id="homeTotalUpdates">0</div>
+              <div class="small text-muted mt-1">Total status updates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Photo tiles for categories -->
+    <section class="band-white py-5">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <h2 class="h3 fw-bold mb-0">What can you report?</h2>
+          <a href="/categories.html" class="btn btn-outline-primary btn-sm">All Categories</a>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/potholes-road-portrait.webp">
+                <img src="/images/potholes-road-960.webp" srcset="/images/potholes-road-480.webp 480w, /images/potholes-road-960.webp 960w, /images/potholes-road-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Damaged road with potholes" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Road</h3><p class="small text-muted mb-0">Damaged road</p></div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/water-borehole-portrait.webp">
+                <img src="/images/water-borehole-960.webp" srcset="/images/water-borehole-480.webp 480w, /images/water-borehole-960.webp 960w, /images/water-borehole-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Community borehole water pump" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Water</h3><p class="small text-muted mb-0">Water supply and leaks</p></div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/streetlight-night-portrait.webp">
+                <img src="/images/streetlight-night-960.webp" srcset="/images/streetlight-night-480.webp 480w, /images/streetlight-night-960.webp 960w, /images/streetlight-night-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Streetlights along a road at night" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Streetlight</h3><p class="small text-muted mb-0">Public street lighting</p></div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/drainage-channel-portrait.webp">
+                <img src="/images/drainage-channel-960.webp" srcset="/images/drainage-channel-480.webp 480w, /images/drainage-channel-960.webp 960w, /images/drainage-channel-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Blocked roadside drainage channel" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Drainage and Flooding</h3><p class="small text-muted mb-0">Blocked drainage</p></div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/waste-disposal-portrait.webp">
+                <img src="/images/waste-disposal-960.webp" srcset="/images/waste-disposal-480.webp 480w, /images/waste-disposal-960.webp 960w, /images/waste-disposal-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Solid waste heap awaiting collection" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Waste</h3><p class="small text-muted mb-0">Refuse heap</p></div>
+            </a>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <a href="/dashboard.html" class="category-tile">
+              <picture>
+                <source media="(max-width: 599px)" srcset="/images/electricity-poles-portrait.webp">
+                <img src="/images/electricity-poles-960.webp" srcset="/images/electricity-poles-480.webp 480w, /images/electricity-poles-960.webp 960w, /images/electricity-poles-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Overhead electricity power poles and lines" class="illustration-img rounded-0">
+              </picture>
+              <div class="p-3"><h3 class="h6 fw-bold mb-1">Electricity</h3><p class="small text-muted mb-0">Power poles and lines</p></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Problem to fixed (3 before & after pairs) -->
+    <section class="band-tint py-5">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <h2 class="h3 fw-bold mb-0">Problem to fixed</h2>
+          <span class="small text-muted">Example photos</span>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="surface-card p-3 h-100">
+              <div class="row g-2">
+                <div class="col-6">
+                  <span class="badge text-bg-danger mb-1">Before</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/potholes-road-portrait.webp">
+                    <img src="/images/potholes-road-480.webp" width="480" height="270" loading="lazy" alt="Damaged road with potholes" class="illustration-img">
+                  </picture>
+                </div>
+                <div class="col-6">
+                  <span class="badge text-bg-success mb-1">After</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/paved-road-portrait.webp">
+                    <img src="/images/paved-road-480.webp" width="480" height="270" loading="lazy" alt="Freshly paved asphalt road" class="illustration-img">
+                  </picture>
+                </div>
+              </div>
+              <p class="small text-muted mt-2 mb-0">Damaged road to freshly paved surface.</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="surface-card p-3 h-100">
+              <div class="row g-2">
+                <div class="col-6">
+                  <span class="badge text-bg-danger mb-1">Before</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/water-borehole-portrait.webp">
+                    <img src="/images/water-borehole-480.webp" width="480" height="270" loading="lazy" alt="Hand-operated water pump" class="illustration-img">
+                  </picture>
+                </div>
+                <div class="col-6">
+                  <span class="badge text-bg-success mb-1">After</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/running-tap-portrait.webp">
+                    <img src="/images/running-tap-480.webp" width="480" height="270" loading="lazy" alt="Running water tap" class="illustration-img">
+                  </picture>
+                </div>
+              </div>
+              <p class="small text-muted mt-2 mb-0">Water supply disruption to running tap.</p>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="surface-card p-3 h-100">
+              <div class="row g-2">
+                <div class="col-6">
+                  <span class="badge text-bg-danger mb-1">Before</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/drainage-channel-portrait.webp">
+                    <img src="/images/drainage-channel-480.webp" width="480" height="270" loading="lazy" alt="Blocked drainage channel" class="illustration-img">
+                  </picture>
+                </div>
+                <div class="col-6">
+                  <span class="badge text-bg-success mb-1">After</span>
+                  <picture>
+                    <source media="(max-width: 599px)" srcset="/images/streetlight-night-portrait.webp">
+                    <img src="/images/streetlight-night-480.webp" width="480" height="270" loading="lazy" alt="Lit street at night" class="illustration-img">
+                  </picture>
+                </div>
+              </div>
+              <p class="small text-muted mt-2 mb-0">Blocked roadside to clear, lit street.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Recent reports (last 5 from public API) -->
+    <section class="band-white py-5">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+          <h2 class="h3 fw-bold mb-0">Recent reports</h2>
+          <a href="/reports.html" class="btn btn-outline-primary btn-sm">View All Reports</a>
+        </div>
+        <div class="surface-card">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Tracking Code</th>
+                  <th>Category</th>
+                  <th>LGA / Ward</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="homeRecentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Info blocks -->
+    <section class="band-tint py-5">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <h3 class="h5 fw-bold mb-2">For residents</h3>
+              <p class="small text-muted mb-0">Report local issues in minutes, edit or withdraw while Pending, and track updates without exposing your personal details publicly.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <h3 class="h5 fw-bold mb-2">For local offices</h3>
+              <p class="small text-muted mb-0">Filter complaints by LGA, category, and status, record review remarks, and maintain a clear audit trail for every status change.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <h3 class="h5 fw-bold mb-2">For developers</h3>
+              <p class="small text-muted mb-0">Built with Node.js, Express, PostgreSQL, parameterised SQL, CSRF tokens, and privacy-safe public endpoints.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Closing call-to-action band -->
+    <section class="band-white py-5">
+      <div class="container text-center">
+        <h2 class="h3 fw-bold mb-2">Spotted an issue in your neighbourhood?</h2>
+        <p class="text-muted mb-4">Submit a report with your LGA, ward, and optional photo evidence.</p>
+        <a href="/dashboard.html" class="btn btn-accent btn-lg fw-semibold px-4">Report a Problem</a>
       </div>
     </section>
   </main>
@@ -216,9 +372,9 @@
           </ul>
         </div>
         <div class="col-lg-4">
-          <h3 class="h6 fw-bold mb-3">Project Notice</h3>
+          <h3 class="h6 fw-bold mb-3">About this site</h3>
           <p class="small mb-0">
-            This is a student project and is <strong>not</strong> an official Kaduna State Government website. Reports are reviewed inside this project portal and are not forwarded directly to government agencies.
+            This is a student project and is <strong>not</strong> an official Kaduna State Government website.
           </p>
         </div>
       </div>
@@ -234,5 +390,6 @@
   <script src="/js/api.js"></script>
   <script src="/js/ui.js"></script>
   <script src="/js/auth.js"></script>
+  <script src="/js/public.js"></script>
 </body>
 </html>

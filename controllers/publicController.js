@@ -102,7 +102,7 @@ async function listPublicReports(req, res, next) {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const [listResult, statsResult, catResult] = await Promise.all([
+    const [listResult, statsResult, catResult, liveResult] = await Promise.all([
       query(
         `SELECT tracking_code, category, lga, ward, status, created_at, updated_at
          FROM complaints
@@ -126,6 +126,12 @@ async function listPublicReports(req, res, next) {
         FROM complaints
         GROUP BY category
       `),
+      query(`
+        SELECT
+          (SELECT COUNT(*)::int FROM complaints WHERE created_at >= NOW() - INTERVAL '7 days') AS reports_this_week,
+          (SELECT COUNT(*)::int FROM complaints WHERE status = 'Resolved' AND updated_at >= NOW() - INTERVAL '30 days') AS resolved_this_month,
+          (SELECT COUNT(*)::int FROM complaint_status_history) AS total_status_updates
+      `),
     ]);
 
     const byCategory = {
@@ -143,6 +149,7 @@ async function listPublicReports(req, res, next) {
 
     return res.json({
       counts: statsResult.rows[0],
+      liveStats: liveResult.rows[0],
       byCategory,
       reports: listResult.rows.map(mapPublicRow),
     });

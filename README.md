@@ -1,8 +1,8 @@
-# Community Complaint Reporting System, Kaduna (SIWES Project #51)
+# KadunaFix (Community Complaint Reporting System, Kaduna)
 
-> **Student Project Disclaimer:** This is an independent SIWES student project (#51) built for Kaduna State residents and communities. It is **not** an official Kaduna State Government website; complaints are reviewed inside this student demonstration portal.
+> **Notice:** KadunaFix is an independent student project built for Kaduna State residents and communities. It is **not** an official Kaduna State Government website. **For emergencies, call 112.**
 
-A full-stack community issue reporting portal enabling Kaduna residents to log neighbourhood infrastructure problems (`Road`, `Water`, `Streetlight`, `Other`), attach optional photo evidence, and track every status change (`Pending`, `In Progress`, `Resolved`, `Rejected`) through a transparent audit timeline.
+A full-stack community issue reporting and status-tracking web application enabling Kaduna residents to log neighbourhood infrastructure problems (`Road`, `Water`, `Streetlight`, `Drainage and Flooding`, `Waste`, `Electricity`, `Other`), select their Kaduna **LGA** and **Ward** (23 LGAs, 255 wards), attach optional photo evidence, and track every status change (`Pending`, `In Progress`, `Resolved`, `Rejected`, `Withdrawn`).
 
 ---
 
@@ -10,59 +10,35 @@ A full-stack community issue reporting portal enabling Kaduna residents to log n
 
 * **Residents:**
   * Register and log in securely (rate-limited endpoints, `bcryptjs` password hashing, PostgreSQL-backed sessions).
-  * View summary status counts (`Total`, `Pending`, `In Progress`, `Resolved`, `Rejected`).
-  * Submit complaints with unique sequence-generated tracking codes (`CMP-YYYY-NNNNN`) and optional JPG/PNG photo evidence (max 1 MB, stored in PostgreSQL `BYTEA`).
+  * View summary status counts (`Total`, `Pending`, `In Progress`, `Resolved`, `Rejected`, `Withdrawn`).
+  * Submit complaints with unique sequence-generated tracking codes (`CMP-YYYY-NNNNN`), required Kaduna LGA & Ward selection, street/landmark, and optional JPG/PNG photo evidence (up to `10 MB`, compressed on the server with `sharp` to under `1 MB` with GPS/EXIF metadata stripped).
   * Search and filter only their own complaints by keyword/tracking code, category, and status.
-  * Edit or delete their own complaints **only while status is `Pending`** (with confirmation modal).
+  * Edit, **Withdraw** (marks `Withdrawn` and preserves history), or delete their own complaints **only while status is `Pending`**.
   * Track full chronological status history and reviewer remarks.
 * **Administrators:**
-  * Dedicated Admin Dashboard with system-wide status and category breakdown counts.
-  * Search and filter complaints across all residents.
+  * Dedicated Admin Dashboard with system-wide status and 7-category breakdown counts.
+  * Search and filter complaints across all residents (including `Withdrawn` complaints).
   * Update complaint status (`Pending`, `In Progress`, `Resolved`, `Rejected`) and add review remarks recorded in `complaint_status_history`.
   * Edit or delete complaints (with confirmation modal).
+  * **Contact Messages** tab to view public contact form submissions and mark them as read.
+* **Public Pages (Privacy-Safe):**
+  * **Home** (`/`), **Track a Complaint** (`/track.html`), **Public Reports** (`/reports.html`), **Help** (`/help.html`), **Contact** (`/contact.html`), **About** (`/about.html`), **Categories** (`/categories.html`), **Resolved Issues** (`/resolved.html`), and **Credits** (`/credits.html`).
+  * Public endpoints never expose names, emails, phones, descriptions, remarks, photos, or exact addresses.
 * **Security:**
   * `bcryptjs` password hashing (12 rounds) and interactive masked CLI admin setup (`npm run db:admin`).
   * PostgreSQL session store (`connect-pg-simple`) with `HttpOnly`, `SameSite=Lax`, and `Secure` (production) cookies.
   * Synchronizer-token CSRF protection (`X-CSRF-Token`) on all state-changing requests.
   * Role-based access control (`requireAuth`, `requireRole('admin')`) and strict per-user SQL ownership checks.
-  * Rate limiting on `/api/auth/login` and `/api/auth/register`.
-  * Parameterised SQL queries (`$1, $2, ...`) everywhere, Helmet CSP headers, magic-byte image validation, and `textContent`-escaped DOM rendering.
+  * Rate limiting on login, registration, tracking lookups, and contact form submissions.
+  * Parameterised SQL queries (`$1, $2, ...`) everywhere, strict Helmet CSP headers with local fonts, magic-byte image validation, and `textContent`-escaped DOM rendering.
 
 ---
 
 ## Tech Stack
 
-* **Frontend:** HTML5, CSS3, Bootstrap 5, Bootstrap Icons, Vanilla JavaScript
-* **Backend:** Node.js, Express
+* **Frontend:** HTML5, CSS3, Bootstrap 5, Vanilla JavaScript, local `.woff2` fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`)
+* **Backend:** Node.js, Express, `sharp`
 * **Database:** PostgreSQL 19 locally (`localhost:5432`), compatible with Aiven PostgreSQL in production
-
----
-
-## Project Structure
-
-```text
-community-complaints/
-├── config/db.js                 # PostgreSQL pool (local & Aiven SSL)
-├── controllers/                 # Auth, resident complaint, and admin handlers
-├── db/
-│   ├── schema.sql               # Tables, tracking sequence, indexes
-│   ├── seed.sql                 # Safe sample complaints (no default-password accounts)
-│   ├── initDb.js                # Non-destructive DB & schema initializer
-│   ├── seedDb.js                # Node runner for seed.sql
-│   └── createAdmin.js           # Interactive hidden-password admin CLI
-├── docs/
-│   ├── API.md                   # REST API reference
-│   ├── PROJECT_REPORT.md        # Problem, users, solution, wireframes & DB design
-│   ├── TEST_CHECKLIST.md        # Manual & security QA checklist
-│   └── postman_collection.json  # Postman v2.1 collection
-├── middleware/                  # Auth, CSRF, rate limiting, Multer upload, errors
-├── public/                      # Static HTML, CSS, and vanilla JS frontend
-├── routes/                      # Express routers (/api/auth, /api/complaints, /api/admin)
-├── utils/validators.js          # Input validation & allowlists
-├── .env.example                 # Environment variable template
-├── package.json
-└── server.js                    # Express entry point
-```
 
 ---
 
@@ -118,7 +94,7 @@ community-complaints/
 ## Deploying to Render with Aiven PostgreSQL
 
 ### Part 1: Set Up Aiven PostgreSQL
-1. Log in to [Aiven Console](https://console.aiven.io/) and create a new **PostgreSQL** service (choose the free tier / preferred region).
+1. Log in to [Aiven Console](https://console.aiven.io/) and create a new **PostgreSQL** service.
 2. Wait until the service status shows **Running**.
 3. Copy the **Service URI** (starts with `postgres://avnadmin:...`).
 4. Download the **CA Certificate** (`ca.pem`) from the Aiven service overview page.
@@ -128,11 +104,7 @@ community-complaints/
    ```bash
    git status
    ```
-2. Push your `main` branch to your GitHub repository:
-   ```bash
-   git remote add origin https://github.com/<your-username>/community-complaints.git
-   git push -u origin main
-   ```
+2. Push your `main` branch to GitHub.
 
 ### Part 3: Deploy Web Service on Render
 1. Log in to [Render](https://dashboard.render.com/) → **New +** → **Web Service**.
@@ -144,28 +116,22 @@ community-complaints/
    * **Health Check Path:** `/api/health`
 4. Add **Environment Variables** in Render:
    * `NODE_ENV` = `production`
-   * `SESSION_SECRET` = *(generate a strong 64-character random hex string)*
-   * `DATABASE_URL` = *(paste your Aiven PostgreSQL Service URI)*
+   * `SESSION_SECRET` = *(strong 64-character random hex string)*
+   * `DATABASE_URL` = *(Aiven PostgreSQL Service URI)*
    * `DB_SSL` = `true`
-   * `DB_CA_CERT` = *(paste the full contents of Aiven's `ca.pem` certificate)*
+   * `DB_CA_CERT` = *(full contents of Aiven's `ca.pem` certificate)*
 5. Click **Create Web Service** and wait for the initial build.
 
 ### Part 4: Initialize Aiven Schema & Create Production Admin
-Once the Render service is live (or from your local terminal temporarily pointing `.env` or one-off shell to Aiven):
-* **Option A (Render Shell):** Open the **Shell** tab on your Render service and run:
-  ```bash
-  npm run db:init
-  npm run db:admin
-  ```
-* **Option B (From Local Machine before going live):** Run `npm run db:init` and `npm run db:admin` against the Aiven `DATABASE_URL` + `DB_CA_CERT_PATH`, then clear those cloud values from your local `.env`.
-
-Verify your live deployment by visiting `https://<your-app>.onrender.com/api/health`.
+Open the **Shell** tab on your Render service (or run locally pointing temporarily to Aiven) and run:
+```bash
+npm run db:init
+npm run db:admin
+```
+Verify your live deployment at `https://<your-app>.onrender.com/api/health`.
 
 ---
 
-## Documentation & Testing Resources
-
-* [REST API Documentation](docs/API.md)
-* [SIWES Project Report & Wireframes](docs/PROJECT_REPORT.md)
-* [Manual & Security Test Checklist](docs/TEST_CHECKLIST.md)
-* [Postman Collection (v2.1)](docs/postman_collection.json)
+## Project Info
+* **Reference:** SIWES Project #51
+* **Documentation:** [REST API Docs](docs/API.md) | [Project Report](docs/PROJECT_REPORT.md) | [Test Checklist](docs/TEST_CHECKLIST.md) | [Postman Collection](docs/postman_collection.json) | [Image Credits](docs/IMAGE_CREDITS.md)

@@ -123,12 +123,18 @@ A full-stack community issue reporting and status-tracking web application enabl
 5. Click **Create Web Service** and wait for the initial build.
 
 ### Part 4: Initialize Aiven Schema & Create Production Admin
-Open the **Shell** tab on your Render service (or run locally pointing temporarily to Aiven) and run:
-```bash
+Run these commands **once** from a temporary PowerShell window on your laptop (variables exist only in that window and are never saved to any file):
+
+```powershell
+$env:DATABASE_URL = "PASTE_YOUR_AIVEN_SERVICE_URI_HERE"
+$env:DB_SSL = "true"
+$env:DB_CA_CERT_PATH = "C:\path\to\ca.pem"
+
 npm run db:init
 npm run db:admin
 ```
-Verify your live deployment at `https://<your-app>.onrender.com/api/health`.
+
+Close that PowerShell window when finished. Then verify your live deployment at `https://<your-app>.onrender.com/api/health`.
 
 ---
 

@@ -38,7 +38,20 @@
 
   <main class="container py-5">
     <section class="hero-section p-4 p-md-5 mb-4">
-      <div class="row align-items-center g-4">
+      <picture class="hero-bg-picture">
+        <source media="(max-width: 599px)" srcset="/images/hero-kaduna-road-portrait.webp">
+        <img
+          src="/images/hero-kaduna-road-960.webp"
+          srcset="/images/hero-kaduna-road-480.webp 480w, /images/hero-kaduna-road-960.webp 960w, /images/hero-kaduna-road-1600.webp 1600w"
+          sizes="(max-width: 599px) 100vw, 90vw"
+          width="1600"
+          height="900"
+          fetchpriority="high"
+          alt="Road leading to Barnawa Complex in Kaduna State, Nigeria"
+          class="hero-bg-img">
+      </picture>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="row align-items-center g-4 hero-content">
         <div class="col-lg-8">
           <span class="hero-kicker mb-2">Kaduna State, Nigeria &bull; Community Issue Tracker</span>
           <h1 class="display-5 fw-bold mb-3">Kaduna, see a problem? Report it and track it.</h1>
@@ -95,6 +108,76 @@
               <strong>Follow the status timeline:</strong> Track progress across Pending, In Progress, Resolved, Rejected, or Withdrawn using your tracking code.
             </li>
           </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card p-4 p-md-5 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+          <h2 class="h3 fw-bold mb-1">Issue Illustrations Across Nigeria</h2>
+          <p class="text-muted small mb-0">
+            Example illustrations of common infrastructure categories (general Nigerian scenes, not completed repairs).
+          </p>
+        </div>
+        <a href="/categories.html" class="btn btn-outline-primary btn-sm">View All Categories</a>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <figure class="mb-0">
+            <picture>
+              <source media="(max-width: 599px)" srcset="/images/water-borehole-portrait.webp">
+              <img src="/images/water-borehole-960.webp" srcset="/images/water-borehole-480.webp 480w, /images/water-borehole-960.webp 960w, /images/water-borehole-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Hand-operated community borehole water pump in Nigeria (illustration)" class="illustration-img mb-2">
+            </picture>
+            <figcaption class="small text-muted"><strong>Water (Illustration):</strong> Community borehole pump (Oyo State, Nigeria).</figcaption>
+          </figure>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <figure class="mb-0">
+            <picture>
+              <source media="(max-width: 599px)" srcset="/images/streetlight-night-portrait.webp">
+              <img src="/images/streetlight-night-960.webp" srcset="/images/streetlight-night-480.webp 480w, /images/streetlight-night-960.webp 960w, /images/streetlight-night-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Road with streetlights at night in Northern Nigeria (illustration)" class="illustration-img mb-2">
+            </picture>
+            <figcaption class="small text-muted"><strong>Streetlight (Illustration):</strong> Night street lighting (Kano, Nigeria).</figcaption>
+          </figure>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <figure class="mb-0">
+            <picture>
+              <source media="(max-width: 599px)" srcset="/images/drainage-channel-portrait.webp">
+              <img src="/images/drainage-channel-960.webp" srcset="/images/drainage-channel-480.webp 480w, /images/drainage-channel-960.webp 960w, /images/drainage-channel-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Blocked roadside drainage channel in Nigeria (illustration)" class="illustration-img mb-2">
+            </picture>
+            <figcaption class="small text-muted"><strong>Drainage &amp; Flooding (Illustration):</strong> Blocked roadside drain.</figcaption>
+          </figure>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <figure class="mb-0">
+            <picture>
+              <source media="(max-width: 599px)" srcset="/images/waste-disposal-portrait.webp">
+              <img src="/images/waste-disposal-960.webp" srcset="/images/waste-disposal-480.webp 480w, /images/waste-disposal-960.webp 960w, /images/waste-disposal-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Solid waste materials for disposal in Nigeria (illustration)" class="illustration-img mb-2">
+            </picture>
+            <figcaption class="small text-muted"><strong>Waste (Illustration):</strong> Neighbourhood waste collection point.</figcaption>
+          </figure>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <figure class="mb-0">
+            <picture>
+              <source media="(max-width: 599px)" srcset="/images/electricity-poles-portrait.webp">
+              <img src="/images/electricity-poles-960.webp" srcset="/images/electricity-poles-480.webp 480w, /images/electricity-poles-960.webp 960w, /images/electricity-poles-1600.webp 1600w" sizes="(max-width: 599px) 100vw, (max-width: 991px) 50vw, 33vw" width="960" height="540" loading="lazy" alt="Overhead electricity power poles in Jos, Nigeria (illustration)" class="illustration-img mb-2">
+            </picture>
+            <figcaption class="small text-muted"><strong>Electricity (Illustration):</strong> Power poles and lines (Jos, Nigeria).</figcaption>
+          </figure>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="surface-card p-3 h-100 d-flex flex-column justify-content-between bg-light">
+            <div>
+              <h3 class="h6 fw-bold mb-2">Southern Kaduna LGA Map</h3>
+              <picture>
+                <img src="/images/kaduna-lga-map-960.webp" srcset="/images/kaduna-lga-map-960.webp 960w, /images/kaduna-lga-map-1600.webp 1600w" sizes="(max-width: 991px) 100vw, 33vw" width="1600" height="1477" loading="lazy" alt="Map of Southern Kaduna by Local Government Area" class="map-img mb-2">
+              </picture>
+            </div>
+            <p class="small text-muted mb-0">Map of Southern Kaduna LGAs (CC BY-SA 4.0, Kambai Akau). All 23 Kaduna LGAs and 255 wards are supported in the form.</p>
+          </div>
         </div>
       </div>
     </section>

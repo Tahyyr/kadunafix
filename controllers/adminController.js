@@ -404,6 +404,47 @@ async function deleteComplaint(req, res, next) {
   }
 }
 
+/**
+ * GET /api/admin/contacts
+ */
+async function listContactMessages(_req, res, next) {
+  try {
+    const result = await query(
+      `SELECT id, name, email, subject, message, is_read, created_at
+       FROM contact_messages
+       ORDER BY is_read ASC, created_at DESC, id DESC`
+    );
+    return res.json({ messages: result.rows });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * PATCH /api/admin/contacts/:id/read
+ */
+async function markContactRead(req, res, next) {
+  try {
+    const id = parsePositiveInt(req.params.id);
+    if (!id) {
+      return res.status(400).json({ error: 'Invalid message ID.' });
+    }
+    const updated = await query(
+      `UPDATE contact_messages
+       SET is_read = TRUE
+       WHERE id = $1
+       RETURNING id, is_read`,
+      [id]
+    );
+    if (updated.rowCount === 0) {
+      return res.status(404).json({ error: 'Contact message not found.' });
+    }
+    return res.json({ message: 'Marked as read.', contact: updated.rows[0] });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getStats,
   listAllComplaints,
@@ -411,4 +452,6 @@ module.exports = {
   updateComplaint,
   updateComplaintStatus,
   deleteComplaint,
+  listContactMessages,
+  markContactRead,
 };

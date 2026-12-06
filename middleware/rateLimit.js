@@ -27,7 +27,29 @@ const registerLimiter = rateLimit({
   },
 });
 
+const trackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many tracking lookups. Please try again in 15 minutes.',
+  },
+});
+
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many contact messages sent from this IP. Please try again later.',
+  },
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
+  trackLimiter,
+  contactLimiter,
 };

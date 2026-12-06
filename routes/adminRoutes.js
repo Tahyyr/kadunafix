@@ -21,5 +21,7 @@ router.get('/complaints/:id', adminController.getComplaintById);
 router.put('/complaints/:id', verifyCsrf, handlePhotoUpload, adminController.updateComplaint);
 router.patch('/complaints/:id/status', verifyCsrf, adminController.updateComplaintStatus);
 router.delete('/complaints/:id', verifyCsrf, adminController.deleteComplaint);
+router.get('/contacts', adminController.listContactMessages);
+router.patch('/contacts/:id/read', verifyCsrf, adminController.markContactRead);
 
 module.exports = router;

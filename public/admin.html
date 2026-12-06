@@ -87,6 +87,22 @@
     <!-- Category Breakdown Pills -->
     <div class="d-flex flex-wrap align-items-center gap-2 mb-4" id="categoryStats"></div>
 
+    <!-- Admin Tabs: Complaints vs Contact Messages -->
+    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" id="tabComplaintsBtn" data-bs-toggle="tab" data-bs-target="#tabComplaints" type="button" role="tab" aria-controls="tabComplaints" aria-selected="true">
+          Complaints
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" id="tabContactsBtn" data-bs-toggle="tab" data-bs-target="#tabContacts" type="button" role="tab" aria-controls="tabContacts" aria-selected="false">
+          Contact Messages <span class="badge text-bg-secondary ms-1" id="adminContactUnreadBadge">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tabComplaints" role="tabpanel" aria-labelledby="tabComplaintsBtn">
     <!-- Admin Search & Filter Bar -->
     <div class="card surface-card mb-4">
       <div class="card-body">
@@ -149,6 +165,33 @@
         <div id="adminEmptyState" class="text-center py-5 d-none">
           <i class="bi bi-inbox fs-1 text-muted"></i>
           <p class="text-muted mt-2 mb-0">No complaints match your current filters.</p>
+        </div>
+      </div>
+    </div>
+      </div>
+
+      <!-- Contact Messages Tab -->
+      <div class="tab-pane fade" id="tabContacts" role="tabpanel" aria-labelledby="tabContactsBtn">
+        <div class="card surface-card">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Sender</th>
+                    <th>Subject &amp; Message</th>
+                    <th>Received</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminContactsBody"></tbody>
+              </table>
+            </div>
+            <div id="adminContactsEmpty" class="text-center py-5 d-none">
+              <p class="text-muted mb-0">No contact messages yet.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

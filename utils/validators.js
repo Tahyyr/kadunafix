@@ -184,6 +184,36 @@ function validateWithdrawPayload(body = {}) {
   };
 }
 
+/**
+ * Validates public contact form payload.
+ */
+function validateContactPayload(body = {}) {
+  const errors = [];
+  const name = cleanString(body.name);
+  const email = cleanString(body.email).toLowerCase();
+  const subject = cleanString(body.subject);
+  const message = cleanString(body.message);
+
+  if (name.length < 2 || name.length > 120) {
+    errors.push('Name must be between 2 and 120 characters.');
+  }
+  if (!isValidEmail(email) || email.length > 255) {
+    errors.push('Please provide a valid email address.');
+  }
+  if (subject.length < 3 || subject.length > 150) {
+    errors.push('Subject must be between 3 and 150 characters.');
+  }
+  if (message.length < 10 || message.length > 2000) {
+    errors.push('Message must be between 10 and 2000 characters.');
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    data: { name, email, subject, message },
+  };
+}
+
 module.exports = {
   ALLOWED_CATEGORIES,
   ALLOWED_STATUSES,
@@ -196,4 +226,5 @@ module.exports = {
   validateComplaintPayload,
   validateStatusUpdate,
   validateWithdrawPayload,
+  validateContactPayload,
 };

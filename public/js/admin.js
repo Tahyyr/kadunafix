@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tbody = document.getElementById('adminComplaintsBody');
   const emptyState = document.getElementById('adminEmptyState');
   const categoryBadgesEl = document.getElementById('categoryStats');
+  const contactsBody = document.getElementById('adminContactsBody');
+  const contactsEmpty = document.getElementById('adminContactsEmpty');
+  const contactUnreadBadge = document.getElementById('adminContactUnreadBadge');
 
   // Filter controls
   const searchInput = document.getElementById('adminSearchInput');
@@ -196,15 +199,77 @@ document.addEventListener('DOMContentLoaded', async () => {
     const listUrl = qs ? `/api/admin/complaints?${qs}` : '/api/admin/complaints';
 
     try {
-      const [stats, listData] = await Promise.all([
+      const [stats, listData, contactData] = await Promise.all([
         window.ApiClient.request('/api/admin/stats', { method: 'GET' }),
         window.ApiClient.request(listUrl, { method: 'GET' }),
+        window.ApiClient.request('/api/admin/contacts', { method: 'GET' }),
       ]);
       renderStats(stats);
       renderComplaintsTable(listData.complaints);
+      renderContactsTable(contactData.messages || []);
     } catch (err) {
       window.UI.showAlert(pageAlert, err.message || 'Could not load admin dashboard.');
     }
+  }
+
+  function renderContactsTable(messages = []) {
+    if (!contactsBody) return;
+    window.UI.clearElement(contactsBody);
+
+    const unreadCount = messages.filter((m) => !m.is_read).length;
+    if (contactUnreadBadge) {
+      contactUnreadBadge.textContent = String(unreadCount);
+    }
+
+    if (!messages.length) {
+      contactsEmpty.classList.remove('d-none');
+      return;
+    }
+    contactsEmpty.classList.add('d-none');
+
+    messages.forEach((m) => {
+      const actionCell = window.UI.el('td', { className: 'text-end' });
+      if (!m.is_read) {
+        const markBtn = window.UI.el('button', {
+          type: 'button',
+          className: 'btn btn-outline-primary btn-sm',
+          text: 'Mark Read',
+        });
+        markBtn.addEventListener('click', async () => {
+          try {
+            await window.ApiClient.request(`/api/admin/contacts/${m.id}/read`, { method: 'PATCH' });
+            await loadDashboard();
+          } catch (err) {
+            window.UI.showAlert(pageAlert, err.message || 'Could not mark message as read.');
+          }
+        });
+        actionCell.appendChild(markBtn);
+      } else {
+        actionCell.appendChild(
+          window.UI.el('span', { className: 'small text-muted', text: 'Read' })
+        );
+      }
+
+      const row = window.UI.el('tr', {}, [
+        window.UI.el('td', {}, [
+          window.UI.el('div', { className: 'fw-semibold small', text: m.name }),
+          window.UI.el('div', { className: 'small text-muted', text: m.email }),
+        ]),
+        window.UI.el('td', {}, [
+          window.UI.el('div', { className: 'fw-semibold small', text: m.subject }),
+          window.UI.el('div', { className: 'small text-muted', text: m.message }),
+        ]),
+        window.UI.el('td', { className: 'small text-muted', text: window.UI.formatDate(m.created_at) }),
+        window.UI.el('td', {}, [
+          window.UI.el('span', {
+            className: m.is_read ? 'badge text-bg-light border text-muted' : 'badge text-bg-warning',
+            text: m.is_read ? 'Read' : 'New',
+          }),
+        ]),
+        actionCell,
+      ]);
+      contactsBody.appendChild(row);
+    });
   }
 
   function populateDetailView(c, history) {

@@ -211,14 +211,14 @@ const Auth = (() => {
 
   document.addEventListener('DOMContentLoaded', () => {
     const page = document.body.dataset.page;
-    if (page === 'home') {
-      initPublicPage({ redirectIfLoggedIn: false });
-    } else if (page === 'login') {
+    if (page === 'login') {
       initPublicPage({ redirectIfLoggedIn: true });
       setupLoginForm();
     } else if (page === 'register') {
       initPublicPage({ redirectIfLoggedIn: true });
       setupRegisterForm();
+    } else if (page !== 'resident' && page !== 'admin') {
+      initPublicPage({ redirectIfLoggedIn: false });
     }
   });
 

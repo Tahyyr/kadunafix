@@ -1,10 +1,26 @@
 /*
  * public/css/styles.css
- * Design system for Community Complaint Reporting System, Kaduna
- * - Local Plus Jakarta Sans font files (strict CSP compliant)
- * - Deep Kaduna Green primary + single Warm Terracotta Amber accent
- * - No blue/purple gradients, no glassmorphism, no horizontal overflow
+ * Colours & Typography for KadunaFix
+ * - 3 local fonts (.woff2, latin subset, font-display: swap)
+ * - Nigerian flag green (#008751 / #006B41), #FFFFFF & #F4F8F5 surfaces,
+ *   #1F2933 text, and #F2B705 accent yellow (dark text on yellow).
  */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-latin-800-normal.woff2') format('woff2');
+}
 
 @font-face {
   font-family: 'Plus Jakarta Sans';
@@ -25,40 +41,44 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin-600-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url('/fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'JetBrains Mono';
   font-style: normal;
-  font-weight: 800;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/plus-jakarta-sans-latin-800-normal.woff2') format('woff2');
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
 }
 
 :root {
-  --ccrs-green-950: #07291e;
-  --ccrs-green-900: #0b3b2c;
-  --ccrs-green-800: #124d39;
-  --ccrs-green-700: #19644b;
-  --ccrs-green-100: #e7f0ec;
-  --ccrs-accent: #c96a14;
-  --ccrs-accent-hover: #a8560d;
-  --ccrs-bg: #f6f7f4;
-  --ccrs-surface: #ffffff;
-  --ccrs-border: #dfe5e0;
-  --ccrs-ink: #16231e;
-  --ccrs-muted: #52615a;
+  /* Colour palette */
+  --color-green: #008751;
+  --color-green-dark: #006B41;
+  --color-green-soft: #E6F3ED;
+  --color-bg-white: #FFFFFF;
+  --color-bg-tint: #F4F8F5;
+  --color-border: #D5E2DA;
+  --color-text: #1F2933;
+  --color-muted: #4B5563;
+  --color-yellow: #F2B705;
+  --color-yellow-hover: #D9A404;
+
+  /* Font stacks */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html,
@@ -68,70 +88,89 @@ body {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--ccrs-bg);
-  color: var(--ccrs-ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  background-color: var(--color-bg-tint);
+  color: var(--color-text);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  line-height: 1.6;
 }
 
 main {
   flex: 1 0 auto;
 }
 
-/* Override Bootstrap primary buttons & links to match Deep Green civic identity */
+h1, h2, h3, .h1, .h2, .h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
 a {
-  color: var(--ccrs-green-800);
+  color: var(--color-green);
 }
 
 a:hover {
-  color: var(--ccrs-green-950);
+  color: var(--color-green-dark);
+}
+
+.btn,
+.form-control,
+.form-select,
+.table,
+.alert {
+  font-family: var(--font-body);
 }
 
 .btn-primary {
-  background-color: var(--ccrs-green-800);
-  border-color: var(--ccrs-green-800);
+  background-color: var(--color-green);
+  border-color: var(--color-green);
+  color: var(--color-bg-white);
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: var(--ccrs-green-900);
-  border-color: var(--ccrs-green-900);
+  background-color: var(--color-green-dark);
+  border-color: var(--color-green-dark);
+  color: var(--color-bg-white);
 }
 
 .btn-outline-primary {
-  color: var(--ccrs-green-800);
-  border-color: var(--ccrs-green-800);
+  color: var(--color-green);
+  border-color: var(--color-green);
 }
 
 .btn-outline-primary:hover {
-  background-color: var(--ccrs-green-800);
-  border-color: var(--ccrs-green-800);
+  background-color: var(--color-green);
+  border-color: var(--color-green);
+  color: var(--color-bg-white);
 }
 
+/* Main CTA button: Accent Yellow with dark text */
 .btn-accent {
-  background-color: var(--ccrs-accent);
-  border-color: var(--ccrs-accent);
-  color: #ffffff;
+  background-color: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 .btn-accent:hover,
 .btn-accent:focus {
-  background-color: var(--ccrs-accent-hover);
-  border-color: var(--ccrs-accent-hover);
-  color: #ffffff;
+  background-color: var(--color-yellow-hover);
+  border-color: var(--color-yellow-hover);
+  color: var(--color-text);
 }
 
 /* Sticky Header */
 .site-header {
-  background-color: var(--ccrs-green-900);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--color-green);
+  border-bottom: 1px solid var(--color-green-dark);
 }
 
 .site-header .navbar-brand {
-  color: #ffffff;
+  color: var(--color-bg-white);
   max-width: calc(100% - 3.25rem);
   white-space: normal;
   line-height: 1.2;
@@ -144,95 +183,111 @@ a:hover {
   width: 2rem;
   height: 2rem;
   border-radius: 0.45rem;
-  background-color: var(--ccrs-accent);
-  color: #ffffff;
-  font-size: 0.8rem;
+  background-color: var(--color-yellow);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-@media (min-width: 992px) {
-  .brand-title {
-    font-size: 1rem;
-  }
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .site-header .nav-link {
-  color: rgba(255, 255, 255, 0.86);
+  font-family: var(--font-body);
+  color: rgba(255, 255, 255, 0.92);
   font-weight: 500;
-  font-size: 0.9rem;
-  padding: 0.45rem 0.65rem;
+  font-size: 0.95rem;
+  padding: 0.45rem 0.7rem;
   border-radius: 0.4rem;
   transition: color 0.15s ease, background-color 0.15s ease;
   white-space: nowrap;
 }
 
-.site-header .nav-link:hover,
+.site-header .nav-link:hover {
+  color: var(--color-bg-white);
+  background-color: var(--color-green-dark);
+}
+
 .site-header .nav-link.active {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--color-yellow);
+  color: var(--color-text);
+  font-weight: 700;
 }
 
 .site-header .navbar-toggler {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 /* Cards & Surfaces */
 .surface-card {
-  background-color: var(--ccrs-surface);
-  border: 1px solid var(--ccrs-border);
+  background-color: var(--color-bg-white);
+  border: 1px solid var(--color-border);
   border-radius: 0.85rem;
-  box-shadow: 0 2px 10px rgba(11, 59, 44, 0.04);
+  box-shadow: 0 2px 10px rgba(0, 107, 65, 0.05);
 }
 
 .stat-card {
-  background-color: var(--ccrs-surface);
-  border: 1px solid var(--ccrs-border);
+  background-color: var(--color-bg-white);
+  border: 1px solid var(--color-border);
   border-radius: 0.85rem;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(11, 59, 44, 0.07);
+  box-shadow: 0 6px 16px rgba(0, 107, 65, 0.08);
 }
 
 .stat-card .stat-value {
-  font-size: 1.75rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
-/* Hero Banner (Solid Deep Green, no blue/purple gradient) */
+/* Hero Banner */
 .hero-section {
-  background-color: var(--ccrs-green-900);
-  color: #ffffff;
+  background-color: var(--color-green);
+  color: var(--color-bg-white);
   border-radius: 1rem;
-  border: 1px solid var(--ccrs-green-800);
+  border: 1px solid var(--color-green-dark);
+}
+
+.hero-section h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 
 .hero-kicker {
   display: inline-block;
+  font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #fde68a;
+  background-color: var(--color-yellow);
+  color: var(--color-text);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.35rem;
 }
 
+/* Data / Mono Elements */
 .tracking-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ccrs-green-900);
-  background-color: var(--ccrs-green-100);
+  font-weight: 500;
+  color: var(--color-green-dark);
+  background-color: var(--color-green-soft);
   padding: 0.22rem 0.55rem;
   border-radius: 0.375rem;
   white-space: nowrap;
@@ -240,40 +295,40 @@ a:hover {
 
 /* Status Badges */
 .badge-status-pending {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fcd34d;
+  background-color: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
 }
 
 .badge-status-in-progress {
-  background-color: #e0f2fe;
-  color: #075985;
-  border: 1px solid #7dd3fc;
+  background-color: #DBEAFE;
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
 }
 
 .badge-status-resolved {
-  background-color: #dcfce7;
+  background-color: #DCFCE7;
   color: #166534;
-  border: 1px solid #86efac;
+  border: 1px solid #86EFAC;
 }
 
 .badge-status-rejected {
-  background-color: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
+  background-color: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
 }
 
 .badge-status-withdrawn {
-  background-color: #eef1ef;
-  color: #3e4a44;
-  border: 1px solid #cfd7d2;
+  background-color: #E5E7EB;
+  color: #374151;
+  border: 1px solid #D1D5DB;
 }
 
 /* Photo Preview Box */
 .photo-preview-box {
-  border: 1px dashed #b9c5be;
+  border: 1px dashed var(--color-border);
   border-radius: 0.6rem;
-  background-color: #f9faf8;
+  background-color: var(--color-bg-tint);
   padding: 0.85rem;
   text-align: center;
 }
@@ -300,7 +355,7 @@ a:hover {
   top: 0.35rem;
   bottom: 0.35rem;
   width: 2px;
-  background-color: #cbd5cf;
+  background-color: var(--color-border);
 }
 
 .timeline-item {
@@ -319,9 +374,9 @@ a:hover {
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
-  background-color: var(--ccrs-green-800);
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 2px var(--ccrs-green-800);
+  background-color: var(--color-green);
+  border: 2px solid var(--color-bg-white);
+  box-shadow: 0 0 0 2px var(--color-green);
 }
 
 .table td,
@@ -334,7 +389,6 @@ a:hover {
   margin: 0 auto;
 }
 
-/* Ensure Bootstrap scrollable modals scroll properly even when <form> wraps header/body/footer */
 .modal-dialog-scrollable .modal-content > form {
   display: flex;
   flex-direction: column;
@@ -348,35 +402,36 @@ a:hover {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Full Civic Footer */
+/* Full Footer */
 .site-footer {
-  background-color: var(--ccrs-green-950);
-  color: rgba(255, 255, 255, 0.82);
-  border-top: 3px solid var(--ccrs-accent);
+  background-color: var(--color-green-dark);
+  color: rgba(255, 255, 255, 0.9);
+  border-top: 4px solid var(--color-yellow);
 }
 
 .site-footer h2,
 .site-footer h3 {
-  color: #ffffff;
+  font-family: var(--font-display);
+  color: var(--color-bg-white);
 }
 
 .site-footer a {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.85);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .site-footer a:hover {
-  color: #ffffff;
+  color: var(--color-bg-white);
   text-decoration: underline;
 }
 
 .footer-emergency-pill {
   display: inline-block;
-  background-color: rgba(201, 106, 20, 0.18);
-  border: 1px solid rgba(201, 106, 20, 0.55);
-  color: #fde68a;
-  font-weight: 700;
+  background-color: var(--color-yellow);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 0.85rem;
   padding: 0.35rem 0.75rem;
   border-radius: 0.45rem;

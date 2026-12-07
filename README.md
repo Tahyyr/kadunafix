@@ -6,6 +6,24 @@ A full-stack community issue reporting and status-tracking web application enabl
 
 ---
 
+## The Problem
+Residents of Kaduna State struggle to report damaged roads, broken streetlights, water problems, blocked drainage, and other community issues to the authorities. Reports are made by phone, word of mouth, or visits to offices. There is no record, no proof, no tracking code, and no feedback, so residents never know whether anyone has seen their complaint. Authorities have no single organised list to prioritise from, and problems stay unfixed for months.
+
+## The Solution
+KadunaFix is a web platform where residents report a problem in a few minutes. A resident registers, chooses the category, the Local Government Area and ward, describes the problem, and attaches a photo. The system gives every complaint a unique tracking code (`CMP-YYYY-NNNNN`). Residents follow the status (`Pending`, `In Progress`, `Resolved`, `Rejected`) and can withdraw a complaint while it is `Pending`. Administrators see all complaints in one dashboard, search and filter them, update the status with a note, and every change is recorded in a history log.
+
+## Competitive Advantage
+* **Built for Kaduna State:** All 23 LGAs and their 255 wards are built in, so reports are tagged to the right area.
+* **Photo evidence with privacy:** Uploaded photos are compressed on the server and location metadata (EXIF/GPS) is stripped for privacy.
+* **Public tracking page:** Anyone can check a complaint's progress with its tracking code—no account needed.
+* **Full status history:** Every complaint keeps a complete, timestamped status log for accountability.
+* **Resident withdrawal:** Residents can withdraw their own `Pending` complaint while keeping it in the history.
+* **Secure by design:** Hashed passwords, CSRF protection, rate limiting, role-based access control, and PostgreSQL-backed sessions.
+* **Responsive civic interface:** Works cleanly on phones and laptops.
+* **Open-source stack:** Runs on free, open tools (Node.js, Express, PostgreSQL) with no software licence cost.
+
+---
+
 ## Features
 
 * **Residents:**
